@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Owner area | TEBA</title><meta name="robots" content="noindex">
+<link rel="icon" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Playfair+Display:wght@900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css"><link rel="stylesheet" href="/assets/admin.css"></head><body>
+<header class="site-header"><div class="brand"><a href="/"><img src="/assets/img/teba-logo.png" alt="TEBA logo"></a><nav class="nav"><a href="/">View website</a></nav></div>
+<button class="btn btn-sm signout" id="logout" hidden>Sign out</button></header>
+
+<main class="admin">
+  <!-- Sign in -->
+  <section id="login-view" class="panel narrow" hidden>
+    <h1 class="serif">Owner sign in</h1>
+    <form id="login-form" novalidate>
+      <label for="u">Username</label><input id="u" name="username" autocomplete="username" required>
+      <label for="p">Password</label><input id="p" name="password" type="password" autocomplete="current-password" required>
+      <p class="msg" id="login-msg" role="alert"></p>
+      <button class="btn btn-red" type="submit">Sign in</button>
+    </form>
+    <p class="small"><a href="/admin/reset.html">Forgot your password?</a></p>
+  </section>
+
+  <!-- Dashboard -->
+  <section id="dash-view" hidden>
+    <div class="dash-head"><h1 class="serif">Manage products</h1><p>Signed in as <strong id="who"></strong></p></div>
+
+    <div class="dash-grid">
+      <form id="add-form" class="panel" novalidate>
+        <h2>Add a new product</h2>
+        <label>Category</label>
+        <div class="seg" role="radiogroup" aria-label="Category">
+          <label><input type="radio" name="cat" value="fruits" checked><span>Fruits</span></label>
+          <label><input type="radio" name="cat" value="vegetables"><span>Vegetables</span></label>
+          <label><input type="radio" name="cat" value="pulp"><span>Pulp</span></label>
+        </div>
+        <label for="name_en">Name in English <span class="req">(required)</span></label><input id="name_en" maxlength="80" required placeholder="e.g. Frozen Cauliflower">
+        <label for="name_it">Name in Italian <span class="opt">(optional)</span></label><input id="name_it" maxlength="80" placeholder="e.g. Cavolfiore surgelato">
+        <label for="name_ar">Name in Arabic <span class="opt">(optional)</span></label><input id="name_ar" maxlength="80" dir="rtl" placeholder="مثال: قرنبيط مجمد">
+        <label for="photo">Photo</label>
+        <label class="drop" id="drop"><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"><span id="drop-text">Choose a photo or drop it here</span><img id="preview" alt="" hidden></label>
+        <label>Availability</label>
+        <div class="seg"><label><input type="radio" name="status" value="available" checked><span>Available</span></label><label><input type="radio" name="status" value="out"><span>Out of stock</span></label></div>
+        <p class="msg" id="add-msg" role="alert"></p>
+        <button class="btn btn-red" type="submit" id="add-btn">Add product</button>
+        <p class="small">It appears on the matching page right away. If a name is left empty in Italian or Arabic, the English name is shown.</p>
+      </form>
+
+      <div class="panel">
+        <h2>Products you added</h2>
+        <div class="filters" role="tablist">
+          <button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="fruits" aria-pressed="false">Fruits</button><button type="button" data-f="vegetables" aria-pressed="false">Vegetables</button><button type="button" data-f="pulp" aria-pressed="false">Pulp</button>
+        </div>
+        <ul id="list" class="plist"></ul>
+        <p class="empty" id="empty" hidden>No added products yet. The original catalogue items always stay on the website.</p>
+      </div>
+    </div>
+
+    <div class="dash-grid two">
+      <form id="pw-form" class="panel" novalidate>
+        <h2>Change password</h2>
+        <label for="pw-cur">Current password</label><input id="pw-cur" type="password" autocomplete="current-password">
+        <label for="pw-new">New password <span class="opt">(at least 8 characters)</span></label><input id="pw-new" type="password" autocomplete="new-password" minlength="8">
+        <p class="msg" id="pw-msg" role="alert"></p>
+        <button class="btn btn-yellow" type="submit">Update password</button>
+      </form>
+      <form id="ph-form" class="panel" novalidate>
+        <h2>Recovery phone number</h2>
+        <p class="small">Used to reset your password with a text-message code. Current: <strong id="ph-cur">not set</strong></p>
+        <p class="small warn" id="reset-warn" hidden>Text-message reset is not switched on in Cloudflare yet, so the code can't be sent until it is.</p>
+        <label for="ph">Phone number with country code</label><input id="ph" type="tel" placeholder="+201001234567" autocomplete="tel">
+        <label for="ph-pw">Your password</label><input id="ph-pw" type="password" autocomplete="current-password">
+        <p class="msg" id="ph-msg" role="alert"></p>
+        <button class="btn btn-yellow" type="submit">Save number</button>
+      </form>
+    </div>
+  </section>
+</main>
+<script src="/assets/admin.js"></script>
+</body></html>
