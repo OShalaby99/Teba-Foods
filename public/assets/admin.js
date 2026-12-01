@@ -18,15 +18,12 @@ async function api(path, opts = {}) {
 const say = (el, text, ok = false) => { el.textContent = text; el.classList.toggle('ok', ok); };
 
 // ---- views
+// Always start signed out: any earlier sign-in is ended and the form is shown.
 async function boot() {
-  try {
-    const me = await api('/api/me');
-    showDash(me);
-  } catch (e) {
-    $('#login-view').hidden = false;
-    if (e.status === 503) say($('#login-msg'), e.message);
-    $('#u').focus();
-  }
+  try { await api('/api/logout', { method: 'POST' }); } catch {}
+  $('#login-view').hidden = false;
+  $('#u').value = ''; $('#p').value = '';
+  $('#u').focus();
 }
 function showDash(me) {
   $('#login-view').hidden = true;
@@ -166,4 +163,5 @@ $('#ph-form').addEventListener('submit', async (ev) => {
 });
 
 boot();
+window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
 }

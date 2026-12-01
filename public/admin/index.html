@@ -12,9 +12,9 @@
   <!-- Sign in -->
   <section id="login-view" class="panel narrow" hidden>
     <h1 class="serif">Owner sign in</h1>
-    <form id="login-form" novalidate>
-      <label for="u">Username</label><input id="u" name="username" autocomplete="username" required>
-      <label for="p">Password</label><input id="p" name="password" type="password" autocomplete="current-password" required>
+    <form id="login-form" novalidate autocomplete="off">
+      <label for="u">Username</label><input id="u" name="teba-user" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+      <label for="p">Password</label><input id="p" name="teba-pass" type="password" autocomplete="new-password" required>
       <p class="msg" id="login-msg" role="alert"></p>
       <button class="btn btn-red" type="submit">Sign in</button>
     </form>
@@ -59,7 +59,7 @@
     <div class="dash-grid two">
       <form id="pw-form" class="panel" novalidate>
         <h2>Change password</h2>
-        <label for="pw-cur">Current password</label><input id="pw-cur" type="password" autocomplete="current-password">
+        <label for="pw-cur">Current password</label><input id="pw-cur" type="password" autocomplete="off">
         <label for="pw-new">New password <span class="opt">(at least 8 characters)</span></label><input id="pw-new" type="password" autocomplete="new-password" minlength="8">
         <p class="msg" id="pw-msg" role="alert"></p>
         <button class="btn btn-yellow" type="submit">Update password</button>
@@ -69,7 +69,7 @@
         <p class="small">Used to reset your password with a text-message code. Current: <strong id="ph-cur">not set</strong></p>
         <p class="small warn" id="reset-warn" hidden>Text-message reset is not switched on in Cloudflare yet, so the code can't be sent until it is.</p>
         <label for="ph">Phone number with country code</label><input id="ph" type="tel" placeholder="+201001234567" autocomplete="tel">
-        <label for="ph-pw">Your password</label><input id="ph-pw" type="password" autocomplete="current-password">
+        <label for="ph-pw">Your password</label><input id="ph-pw" type="password" autocomplete="off">
         <p class="msg" id="ph-msg" role="alert"></p>
         <button class="btn btn-yellow" type="submit">Save number</button>
       </form>
