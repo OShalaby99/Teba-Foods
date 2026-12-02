@@ -49,29 +49,45 @@ form.addEventListener('submit', async (ev) => {
   };
   btn.disabled = true; btn.textContent = D.sending;
 
-  // Start both at the same time. keepalive lets the email finish even if the visitor leaves the page.
-  // The email is sent as a plain form post (no CORS preflight), which is quicker.
-  const mail = new URLSearchParams({
-    _subject: `New quote request from ${data.name}${data.company ? ' (' + data.company + ')' : ''}`,
-    _replyto: data.email,
-    _template: 'table',
-    _captcha: 'false',
-    Name: data.name,
-    Company: data.company || '-',
-    Phone: data.phone,
-    Email: data.email,
-    'Interested in': data.interest.join(', ') || '-',
-    Message: data.message,
-    'Website language': data.lang,
-  });
-  const mailing = fetch(MAIL_TO, { method: 'POST', headers: { accept: 'application/json' }, body: mail, keepalive: true })
-    .then((r) => r.ok).catch(() => false);
-  const saving = fetch('/api/quote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data), keepalive: true })
-    .then((r) => r.ok).catch(() => false);
+  // Start both at the same time; show "thank you" as soon as the request is saved on the site.
+  const mailing = fetch(MAIL_TO, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({
+      _subject: `New quote request from ${data.name}${data.company ? ' (' + data.company + ')' : ''}`,
+      _replyto: data.email,
+      _template: 'table',
+      _captcha: 'false',
+      Name: data.name,
+      Company: data.company || '-',
+      Phone: data.phone,
+      Email: data.email,
+      'Interested in': data.interest.join(', ') || '-',
+      Message: data.message,
+      'Website language': data.lang,
+    }),
+  })
+    .then(async (r) => {
+      let body = {};
+      try { body = await r.json(); } catch {}
+      const ok = r.ok && String(body.success) === 'true';
+      return { ok, message: body.message || `HTTP ${r.status}` };
+    })
+    .catch((e) => ({ ok: false, message: 'Could not reach the email service: ' + (e && e.message ? e.message : 'network error') }));
 
-  // Show "thank you" as soon as the request is saved on the site; only wait for the email if saving failed.
-  let ok = await saving;
-  if (!ok) ok = await mailing;
+  const saving = fetch('/api/quote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })
+    .then(async (r) => (r.ok ? (await r.json()).id || 'saved' : null)).catch(() => null);
+
+  // Report what the email service answered, so the owner area can show it next to the request.
+  Promise.all([saving, mailing]).then(([id, m]) => {
+    if (window.console) console.info('[TEBA quote] email result:', m);
+    if (id && id !== 'saved') {
+      fetch('/api/quote-mail', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, ok: m.ok, message: m.message }) }).catch(() => {});
+    }
+  });
+
+  let ok = !!(await saving);
+  if (!ok) ok = (await mailing).ok;
 
   btn.disabled = false; btn.textContent = btnText;
   if (ok) {

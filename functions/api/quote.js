@@ -21,5 +21,5 @@ export const onRequestPost = handle(async ({ request, env }) => {
   const list = (await kv(env).get('quotes', 'json')) || [];
   list.unshift(q);
   await kv(env).put('quotes', JSON.stringify(list.slice(0, 500)));
-  return json({ ok: true }, 201);
+  return json({ ok: true, id: q.id }, 201);
 });

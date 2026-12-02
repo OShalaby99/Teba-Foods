@@ -67,3 +67,6 @@ input:focus-visible,button:focus-visible,.drop:focus-within{outline:3px solid va
 .qlist .act .del{border-color:#f1c5c2;color:var(--pom)}
 .qlist .act .del.sure{background:var(--pom);color:#fff;border-color:var(--pom)}
 @media (max-width:600px){.qlist li{grid-template-columns:1fr}.qlist .when{text-align:start}}
+.qlist .mailst{grid-column:1/-1;font-size:13px;font-weight:700;margin:0;color:var(--muted)}
+.qlist .mailst.ok{color:var(--green)}
+.qlist .mailst.bad{color:var(--pom)}

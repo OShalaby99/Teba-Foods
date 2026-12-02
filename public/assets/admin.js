@@ -180,6 +180,7 @@ function renderQuotes() {
       <div class="contact"><a href="tel:${esc(q.phone)}" dir="ltr">${esc(q.phone)}</a><a href="mailto:${esc(q.email)}" dir="ltr">${esc(q.email)}</a></div>
       ${q.interest && q.interest.length ? `<div class="tags">${q.interest.map((t) => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
       <p class="qmsg">${esc(q.message)}</p>
+      <p class="mailst ${q.mail ? (q.mail.ok ? 'ok' : 'bad') : ''}">${q.mail ? (q.mail.ok ? 'Emailed to info@tebafoods.com' : 'Email not sent: ' + esc(q.mail.message)) : 'Email status unknown'}</p>
       <div class="act"><a href="mailto:${esc(q.email)}?subject=${encodeURIComponent('Your quote request – TEBA')}">Reply by email</a><a href="${esc(wa(q.phone))}" target="_blank" rel="noopener">WhatsApp</a><button type="button" class="del">Delete</button></div>
     </li>`).join('');
 }
