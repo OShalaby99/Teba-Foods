@@ -33,6 +33,7 @@ function showDash(me) {
   $('#ph-cur').textContent = me.phone || 'not set';
   $('#reset-warn').hidden = !!me.resetReady;
   loadList();
+  loadQuotes();
 }
 
 $('#login-form').addEventListener('submit', async (ev) => {
@@ -160,6 +161,33 @@ $('#ph-form').addEventListener('submit', async (ev) => {
     $('#ph-cur').textContent = r.phone; $('#ph').value = $('#ph-pw').value = '';
     say(msg, 'Recovery number saved.', true);
   } catch (e) { say(msg, e.message); }
+});
+
+// ---- quote requests from the website form
+let quotes = [];
+async function loadQuotes() {
+  try { quotes = (await api('/api/quotes')).items || []; } catch { quotes = []; }
+  renderQuotes();
+}
+function renderQuotes() {
+  $('#q-count').textContent = quotes.length ? String(quotes.length) : '';
+  $('#q-empty').hidden = quotes.length > 0;
+  const wa = (p) => 'https://wa.me/' + String(p).replace(/[^\d]/g, '').replace(/^0+/, '');
+  $('#q-list').innerHTML = quotes.map((q) => `
+    <li data-id="${esc(q.id)}">
+      <div class="who">${esc(q.name)}${q.company ? ` <small>· ${esc(q.company)}</small>` : ''}</div>
+      <div class="when">${esc(new Date(q.created).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }))}</div>
+      <div class="contact"><a href="tel:${esc(q.phone)}" dir="ltr">${esc(q.phone)}</a><a href="mailto:${esc(q.email)}" dir="ltr">${esc(q.email)}</a></div>
+      ${q.interest && q.interest.length ? `<div class="tags">${q.interest.map((t) => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
+      <p class="qmsg">${esc(q.message)}</p>
+      <div class="act"><a href="mailto:${esc(q.email)}?subject=${encodeURIComponent('Your quote request – TEBA')}">Reply by email</a><a href="${esc(wa(q.phone))}" target="_blank" rel="noopener">WhatsApp</a><button type="button" class="del">Delete</button></div>
+    </li>`).join('');
+}
+$('#q-list').addEventListener('click', async (e) => {
+  if (!e.target.classList.contains('del')) return;
+  const li = e.target.closest('li');
+  if (!e.target.classList.contains('sure')) { e.target.classList.add('sure'); e.target.textContent = 'Tap again to delete'; setTimeout(() => { e.target.classList.remove('sure'); e.target.textContent = 'Delete'; }, 4000); return; }
+  try { await api('/api/quotes/' + li.dataset.id, { method: 'DELETE' }); loadQuotes(); } catch (err) { li.querySelector(".qmsg").textContent = err.message; }
 });
 
 boot();

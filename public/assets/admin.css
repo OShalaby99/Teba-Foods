@@ -47,3 +47,23 @@ input:focus-visible,button:focus-visible,.drop:focus-within{outline:3px solid va
 @media (max-width:860px){.dash-grid,.dash-grid.two{grid-template-columns:1fr}}
 @media (max-width:480px){.plist li{grid-template-columns:52px minmax(0,1fr)}.plist img{width:52px;height:52px}.plist .act{grid-column:1/-1;justify-content:flex-start}}
 .signout{background:#fff;border:2px solid var(--char)!important;color:var(--char);cursor:pointer;font:inherit;font-weight:700}
+
+.quotes-panel{border-top-color:var(--yellow);margin-bottom:24px}
+.qp-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px 16px}
+.qp-head .count{display:inline-block;min-width:28px;padding:0 8px;border-radius:999px;background:var(--red);color:#fff;font-size:14px;text-align:center;vertical-align:middle}
+.qp-head .count:empty{display:none}
+.qlist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:12px}
+.qlist li{border:1px solid #efe6d9;border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px}
+.qlist .who{font-weight:800;font-size:17px}
+.qlist .who small{font-weight:600;color:var(--muted)}
+.qlist .when{font-size:13px;color:var(--muted);text-align:end}
+.qlist .contact{grid-column:1/-1;font-size:15px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.qlist .contact a{color:var(--green);font-weight:700}
+.qlist .tags{grid-column:1/-1}
+.qlist .tags span{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--cream);margin-inline-end:6px}
+.qlist .qmsg{grid-column:1/-1;white-space:pre-wrap;margin:2px 0 0;background:#fffdf9;border-radius:10px;padding:10px 12px;border:1px solid #f3ebdf}
+.qlist .act{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.qlist .act a,.qlist .act button{font:inherit;font-size:13px;font-weight:700;border:2px solid #e6dccd;background:#fff;border-radius:10px;padding:6px 12px;min-height:38px;cursor:pointer;color:var(--char);text-decoration:none;display:inline-flex;align-items:center}
+.qlist .act .del{border-color:#f1c5c2;color:var(--pom)}
+.qlist .act .del.sure{background:var(--pom);color:#fff;border-color:var(--pom)}
+@media (max-width:600px){.qlist li{grid-template-columns:1fr}.qlist .when{text-align:start}}
