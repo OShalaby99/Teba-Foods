@@ -49,38 +49,32 @@ form.addEventListener('submit', async (ev) => {
   };
   btn.disabled = true; btn.textContent = D.sending;
 
-  // 1) Save on the website so the owner can see it in the owner area.
-  let saved = false;
-  try {
-    const r = await fetch('/api/quote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
-    saved = r.ok;
-  } catch {}
+  // Start both at the same time. keepalive lets the email finish even if the visitor leaves the page.
+  // The email is sent as a plain form post (no CORS preflight), which is quicker.
+  const mail = new URLSearchParams({
+    _subject: `New quote request from ${data.name}${data.company ? ' (' + data.company + ')' : ''}`,
+    _replyto: data.email,
+    _template: 'table',
+    _captcha: 'false',
+    Name: data.name,
+    Company: data.company || '-',
+    Phone: data.phone,
+    Email: data.email,
+    'Interested in': data.interest.join(', ') || '-',
+    Message: data.message,
+    'Website language': data.lang,
+  });
+  const mailing = fetch(MAIL_TO, { method: 'POST', headers: { accept: 'application/json' }, body: mail, keepalive: true })
+    .then((r) => r.ok).catch(() => false);
+  const saving = fetch('/api/quote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data), keepalive: true })
+    .then((r) => r.ok).catch(() => false);
 
-  // 2) Email it to info@tebafoods.com.
-  let mailed = false;
-  try {
-    const r = await fetch(MAIL_TO, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify({
-        _subject: `New quote request from ${data.name}${data.company ? ' (' + data.company + ')' : ''}`,
-        _replyto: data.email,
-        _template: 'table',
-        _captcha: 'false',
-        Name: data.name,
-        Company: data.company || '-',
-        Phone: data.phone,
-        Email: data.email,
-        'Interested in': data.interest.join(', ') || '-',
-        Message: data.message,
-        'Website language': data.lang,
-      }),
-    });
-    mailed = r.ok;
-  } catch {}
+  // Show "thank you" as soon as the request is saved on the site; only wait for the email if saving failed.
+  let ok = await saving;
+  if (!ok) ok = await mailing;
 
   btn.disabled = false; btn.textContent = btnText;
-  if (saved || mailed) {
+  if (ok) {
     form.reset();
     form.hidden = true;
     done.hidden = false;
