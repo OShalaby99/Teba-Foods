@@ -1,11 +1,12 @@
-// Quote request form: saves the request on the site (owner area) and emails it to info@tebafoods.com.
+// Quote request form: saves the request on the site (owner area) and emails it to info@tebafoods.com via Web3Forms.
 {
 const form = document.getElementById('qform');
 const done = document.getElementById('qdone');
 const btn = form.querySelector('button[type=submit]');
 const btnText = btn.textContent;
 const D = form.dataset;
-const MAIL_TO = 'https://formsubmit.co/ajax/info@tebafoods.com';
+const MAIL_TO = 'https://api.web3forms.com/submit';
+const MAIL_KEY = 'ddf46c97-d7ee-44d5-accf-43cef149383d'; // Web3Forms access key: public by design, only sends to info@tebafoods.com
 
 const field = (name) => form.elements[name];
 const setErr = (input, msg) => {
@@ -54,23 +55,24 @@ form.addEventListener('submit', async (ev) => {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({
-      _subject: `New quote request from ${data.name}${data.company ? ' (' + data.company + ')' : ''}`,
-      _replyto: data.email,
-      _template: 'table',
-      _captcha: 'false',
-      Name: data.name,
-      Company: data.company || '-',
-      Phone: data.phone,
-      Email: data.email,
-      'Interested in': data.interest.join(', ') || '-',
-      Message: data.message,
-      'Website language': data.lang,
+      access_key: MAIL_KEY,
+      subject: `New quote request from ${data.name}${data.company ? ' (' + data.company + ')' : ''}`,
+      from_name: 'TEBA website',
+      replyto: data.email,
+      name: data.name,
+      email: data.email,
+      company: data.company || '-',
+      phone: data.phone,
+      'interested in': data.interest.join(', ') || '-',
+      message: data.message,
+      'website language': data.lang,
+      botcheck: false,
     }),
   })
     .then(async (r) => {
       let body = {};
       try { body = await r.json(); } catch {}
-      const ok = r.ok && String(body.success) === 'true';
+      const ok = r.ok && (body.success === true || String(body.success) === 'true');
       return { ok, message: body.message || `HTTP ${r.status}` };
     })
     .catch((e) => ({ ok: false, message: 'Could not reach the email service: ' + (e && e.message ? e.message : 'network error') }));
