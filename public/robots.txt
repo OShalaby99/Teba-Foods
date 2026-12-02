@@ -1,4 +1,7 @@
 User-agent: *
-Disallow: /admin/
+Allow: /api/products
+Allow: /api/img/
 Disallow: /api/
+Disallow: /admin/
+
 Sitemap: https://tebafoods.com/sitemap.xml

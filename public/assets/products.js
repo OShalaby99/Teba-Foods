@@ -17,7 +17,7 @@ const render = () => {
     el.style.setProperty('--band', band);
     const stKey = p.status === 'out' ? 'st.out' : 'st.available';
     el.innerHTML = `<img src="/api/img/${encodeURIComponent(p.id)}" alt="${esc(nameOf(p))}" loading="lazy" style="--ratio:${esc(ratio)}">` +
-      `<div class="body"><h3>${esc(nameOf(p))}</h3><p class="status${p.status === 'out' ? ' out' : ''}">${esc(window.tebaT ? window.tebaT(stKey) : '')}</p></div>`;
+      `<div class="body"><h2>${esc(nameOf(p))}</h2><p class="status${p.status === 'out' ? ' out' : ''}">${esc(window.tebaT ? window.tebaT(stKey) : '')}</p></div>`;
     grid.appendChild(el);
     if (window.tebaReveal) window.tebaReveal(el); else el.classList.add('in');
   });
