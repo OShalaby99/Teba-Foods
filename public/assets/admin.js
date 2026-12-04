@@ -40,7 +40,7 @@ function showDash(me) {
   $('#pw-form').hidden = !owner;
   $('#owner-grid').hidden = !owner;
   $('#list-panel').hidden = !owner;
-  $('#prod-grid').classList.toggle('solo', !owner);
+  $('#prod-grid').classList.add('solo');
   loadQuotes();
   if (owner) { loadList(); loadTeam(); }
 }
@@ -132,23 +132,24 @@ function addedBy(p) {
   return 'Moderator – ' + p.by;
 }
 function renderList() {
-  const shown = items.filter((p) => filter === 'all' || p.cat === filter)
-    .sort((a, b) => (b.created || 0) - (a.created || 0) || (a.order ?? 0) - (b.order ?? 0));
-  $('#empty').hidden = shown.length > 0;
-  $('#list').innerHTML = shown.map((p) => `
-    <li data-id="${esc(p.id)}">
-      <img src="${esc(p.img || '/api/img/' + p.id)}" alt="">
-      <div><div class="nm">${esc(p.name_en)}</div>
-        <div class="by">Added by <strong class="by-${addedBy(p) === 'Site Admin' ? 'admin' : addedBy(p) === 'Owner' ? 'owner' : 'mod'}">${esc(addedBy(p))}</strong>${p.created ? ' · ' + esc(new Date(p.created).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })) : ''}</div>
-        <div class="meta"><span class="tag ${esc(p.cat)}">${esc(CAT[p.cat])}</span>${p.status === 'out' ? 'Out of stock' : 'Available'} · <a href="${PAGE[p.cat]}" target="_blank" rel="noopener">View page</a></div></div>
-      <div class="act"><button type="button" class="tog">${p.status === 'out' ? 'Mark available' : 'Mark out of stock'}</button><button type="button" class="del">Delete</button></div>
-    </li>`).join('');
+  const sorted = [...items].sort((a, b) => (b.created || 0) - (a.created || 0) || (a.order ?? 0) - (b.order ?? 0));
+  document.querySelectorAll('#list .pcol').forEach((col) => {
+    const shown = sorted.filter((p) => p.cat === col.dataset.cat);
+    col.querySelector('.n').textContent = String(shown.length);
+    col.querySelector('.plist').innerHTML = shown.length ? shown.map((p) => {
+      const who = addedBy(p), cls = who === 'Site Admin' ? 'admin' : who === 'Owner' ? 'owner' : 'mod';
+      const when = p.created ? ' · ' + esc(new Date(p.created).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })) : '';
+      return `
+      <li data-id="${esc(p.id)}">
+        <img src="${esc(p.img || '/api/img/' + p.id)}" alt="">
+        <div class="info"><div class="nm">${esc(p.name_en)}</div>
+          <div class="by">Added by <strong class="by-${cls}">${esc(who)}</strong>${when}</div>
+          <div class="meta"><span class="stock ${p.status === 'out' ? 'out' : ''}">${p.status === 'out' ? 'Out of stock' : 'Available'}</span> · <a href="${PAGE[p.cat]}" target="_blank" rel="noopener">View page</a></div></div>
+        <div class="act"><button type="button" class="tog">${p.status === 'out' ? 'Mark available' : 'Mark out of stock'}</button><button type="button" class="del">Delete</button></div>
+      </li>`;
+    }).join('') : '<li class="none">No products yet.</li>';
+  });
 }
-document.querySelectorAll('.filters button').forEach((b) => b.addEventListener('click', () => {
-  filter = b.dataset.f;
-  document.querySelectorAll('.filters button').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
-  renderList();
-}));
 $('#list').addEventListener('click', async (e) => {
   const li = e.target.closest('li'); if (!li) return;
   const id = li.dataset.id, p = items.find((x) => x.id === id);

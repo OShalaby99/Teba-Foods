@@ -4,7 +4,7 @@
 <link rel="icon" href="/assets/img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Playfair+Display:wght@900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=e8ce81737d"><link rel="stylesheet" href="/assets/admin.css?v=a282bb5e73"></head><body>
+<link rel="stylesheet" href="/assets/style.css?v=e8ce81737d"><link rel="stylesheet" href="/assets/admin.css?v=e5df4bab7c"></head><body>
 <header class="site-header"><div class="brand"><a href="/"><img src="/assets/img/teba-logo.png" alt="TEBA logo"></a><nav class="nav"><a href="/">View website</a></nav></div>
 <button class="btn btn-sm signout" id="logout" hidden>Sign out</button></header>
 
@@ -53,15 +53,16 @@
         <p class="small">It appears on the matching page right away. If a name is left empty in Italian or Arabic, the English name is shown.</p>
       </form>
 
-      <div class="panel" id="list-panel" hidden>
-        <h2>All products</h2>
-        <div class="filters" role="tablist">
-          <button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="fruits" aria-pressed="false">Fruits</button><button type="button" data-f="vegetables" aria-pressed="false">Vegetables</button><button type="button" data-f="pulp" aria-pressed="false">Pulp</button>
-        </div>
-        <ul id="list" class="plist"></ul>
-        <p class="empty" id="empty" hidden>No products in this category.</p>
-      </div>
     </div>
+
+    <section class="panel" id="list-panel" hidden>
+      <h2>All products</h2>
+      <div class="pcols" id="list">
+        <div class="pcol" data-cat="fruits"><h3><span class="tag fruits">Fruits</span> <span class="n"></span></h3><ul class="plist"></ul></div>
+        <div class="pcol" data-cat="vegetables"><h3><span class="tag vegetables">Vegetables</span> <span class="n"></span></h3><ul class="plist"></ul></div>
+        <div class="pcol" data-cat="pulp"><h3><span class="tag pulp">Frozen Pulp</span> <span class="n"></span></h3><ul class="plist"></ul></div>
+      </div>
+    </section>
 
     <div class="dash-grid two" id="owner-grid" hidden>
       <form id="pw-form" class="panel" novalidate hidden>
@@ -86,5 +87,5 @@
     </div>
   </section>
 </main>
-<script src="/assets/admin.js?v=95bd4c6403"></script>
+<script src="/assets/admin.js?v=f247790849"></script>
 </body></html>

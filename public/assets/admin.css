@@ -87,3 +87,22 @@ input:focus-visible,button:focus-visible,.drop:focus-within{outline:3px solid va
 .plist .by strong.by-admin{color:#111}
 .plist .by strong.by-owner{color:var(--red)}
 .plist .by strong.by-mod{color:var(--green)}
+
+/* All products: one column per category */
+#list-panel{margin-bottom:24px;border-top-color:var(--green)}
+.pcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+.pcol{background:#fffdf9;border:1px solid #efe6d9;border-radius:16px;padding:12px}
+.pcol h3{margin:2px 4px 12px;font-size:16px;display:flex;align-items:center;gap:8px}
+.pcol h3 .tag{font-size:14px;font-weight:800;padding:3px 12px;border-radius:999px;color:#fff}
+.pcol h3 .n{font-size:13px;color:var(--muted);font-weight:700}
+.pcol .plist{gap:10px}
+.pcol .plist li{grid-template-columns:56px minmax(0,1fr);background:#fff;padding:10px;gap:4px 12px;align-items:start}
+.pcol .plist img{width:56px;height:56px}
+.pcol .plist .nm{font-size:15px}
+.pcol .plist .act{grid-column:1/-1;justify-content:flex-start;margin-top:6px}
+.pcol .plist .act button{flex:1 1 auto;min-height:36px}
+.pcol .stock{font-weight:700;color:var(--green)}
+.pcol .stock.out{color:var(--pom)}
+.pcol .none{display:block!important;color:var(--muted);font-size:14px;padding:6px;border:0!important}
+@media (max-width:1000px){.pcols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:680px){.pcols{grid-template-columns:minmax(0,1fr)}}
