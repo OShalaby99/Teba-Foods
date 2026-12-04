@@ -1,17 +1,18 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Owner area | TEBA</title><meta name="robots" content="noindex">
+<title>Back Office | TEBA</title><meta name="robots" content="noindex">
 <link rel="icon" href="/assets/img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Playfair+Display:wght@900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=fbc5fcf09c"><link rel="stylesheet" href="/assets/admin.css?v=d47e2105c7"></head><body>
+<link rel="stylesheet" href="/assets/style.css?v=fbc5fcf09c"><link rel="stylesheet" href="/assets/admin.css?v=21561d1a16"></head><body>
 <header class="site-header"><div class="brand"><a href="/"><img src="/assets/img/teba-logo.png" alt="TEBA logo"></a><nav class="nav"><a href="/">View website</a></nav></div>
 <button class="btn btn-sm signout" id="logout" hidden>Sign out</button></header>
 
 <main class="admin">
   <!-- Sign in -->
   <section id="login-view" class="panel narrow" hidden>
-    <h1 class="serif">Owner sign in</h1>
+    <h1 class="serif">Back Office</h1>
+    <p class="small lead">Sign in with your TEBA team account.</p>
     <form id="login-form" novalidate autocomplete="off">
       <label for="u">Username</label><input id="u" name="teba-user" autocomplete="off" autocapitalize="none" spellcheck="false" required>
       <label for="p">Password</label><input id="p" name="teba-pass" type="password" autocomplete="new-password" required>
@@ -23,7 +24,7 @@
 
   <!-- Dashboard -->
   <section id="dash-view" hidden>
-    <div class="dash-head"><h1 class="serif">TEBA back office</h1><p>Signed in as <strong id="who"></strong> <span class="role" id="role"></span></p></div>
+    <div class="dash-head"><h1 class="serif" id="dash-title">Dashboard</h1><p>Signed in as <strong id="who"></strong> <span class="role" id="role"></span></p></div>
 
     <section class="panel quotes-panel">
       <div class="qp-head"><h2>Quote requests <span class="count" id="q-count"></span></h2><p class="small">Every request from the website's quote form is also emailed to info@tebafoods.com.</p></div>
@@ -85,5 +86,5 @@
     </div>
   </section>
 </main>
-<script src="/assets/admin.js?v=6868978c4c"></script>
+<script src="/assets/admin.js?v=d0c7b4a39b"></script>
 </body></html>

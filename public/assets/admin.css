@@ -81,3 +81,4 @@ input:focus-visible,button:focus-visible,.drop:focus-within{outline:3px solid va
 .tlist .newpw{grid-column:1/-1}
 .tlist .newpw label{margin-top:4px}
 #team-form h3{margin:8px 0 0;font-size:18px}
+.panel .lead{margin:-8px 0 8px}

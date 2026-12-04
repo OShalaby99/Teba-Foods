@@ -33,6 +33,8 @@ function showDash(me) {
   $('#logout').hidden = false;
   $('#who').textContent = me.username;
   $('#role').textContent = me.role === 'owner' ? 'Owner' : 'Moderator';
+  $('#dash-title').textContent = me.role === 'owner' ? 'Owner dashboard' : 'Moderator dashboard';
+  document.title = ($('#dash-title').textContent) + ' | TEBA';
   $('#team-panel').hidden = me.role !== 'owner';
   loadList();
   loadQuotes();
