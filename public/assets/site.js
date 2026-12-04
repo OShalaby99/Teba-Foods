@@ -18,3 +18,8 @@ if (btn && panel) {
   document.addEventListener('click', (e) => { if (!panel.hidden && !e.target.closest('#chatfab')) set(false); });
 }
 }
+{
+// Keep the copyright year current without rebuilding the site.
+const y = String(new Date().getFullYear());
+document.querySelectorAll('.copy .yr').forEach((el) => { if (el.textContent !== y) el.textContent = y; });
+}
