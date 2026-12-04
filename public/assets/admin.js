@@ -20,20 +20,23 @@ const say = (el, text, ok = false) => { el.textContent = text; el.classList.togg
 // ---- views
 // Always start signed out: any earlier sign-in is ended and the form is shown.
 async function boot() {
-  try { await api('/api/logout', { method: 'POST' }); } catch {}
+  try { await api('/api/admin/logout', { method: 'POST' }); } catch {}
   $('#login-view').hidden = false;
   $('#u').value = ''; $('#p').value = '';
   $('#u').focus();
 }
+let ME = null;
 function showDash(me) {
+  ME = me;
   $('#login-view').hidden = true;
   $('#dash-view').hidden = false;
   $('#logout').hidden = false;
   $('#who').textContent = me.username;
-  $('#ph-cur').textContent = me.phone || 'not set';
-  $('#reset-warn').hidden = !!me.resetReady;
+  $('#role').textContent = me.role === 'owner' ? 'Owner' : 'Moderator';
+  $('#team-panel').hidden = me.role !== 'owner';
   loadList();
   loadQuotes();
+  if (me.role === 'owner') loadTeam();
 }
 
 $('#login-form').addEventListener('submit', async (ev) => {
@@ -41,15 +44,15 @@ $('#login-form').addEventListener('submit', async (ev) => {
   const msg = $('#login-msg');
   say(msg, 'Signing in…', true);
   try {
-    await api('/api/login', { method: 'POST', body: { username: $('#u').value, password: $('#p').value } });
+    await api('/api/admin/login', { method: 'POST', body: { username: $('#u').value, password: $('#p').value } });
     $('#p').value = '';
     say(msg, '');
-    showDash(await api('/api/me'));
+    showDash(await api('/api/admin/me'));
   } catch (e) { say(msg, e.message); }
 });
 
 $('#logout').addEventListener('click', async () => {
-  try { await api('/api/logout', { method: 'POST' }); } catch {}
+  try { await api('/api/admin/logout', { method: 'POST' }); } catch {}
   location.reload();
 });
 
@@ -95,7 +98,7 @@ $('#add-form').addEventListener('submit', async (ev) => {
   if (!photoData) { say(msg, 'Add a photo of the product.'); return; }
   btn.disabled = true; say(msg, 'Uploading…', true);
   try {
-    const { item } = await api('/api/products', { method: 'POST', body: {
+    const { item } = await api('/api/admin/products', { method: 'POST', body: {
       cat, name_en: $('#name_en').value, name_it: $('#name_it').value, name_ar: $('#name_ar').value,
       status: document.querySelector('input[name=status]:checked').value, image: photoData,
     } });
@@ -111,7 +114,7 @@ $('#add-form').addEventListener('submit', async (ev) => {
 let items = [], filter = 'all';
 const PAGE = { fruits: '/fruits/', vegetables: '/vegetables/', pulp: '/frozen-pulp/' };
 async function loadList() {
-  try { items = (await api('/api/products')).items || []; } catch { items = []; }
+  try { items = (await api('/api/admin/products')).items || []; } catch { items = []; }
   renderList();
 }
 function renderList() {
@@ -121,7 +124,7 @@ function renderList() {
     <li data-id="${esc(p.id)}">
       <img src="/api/img/${esc(p.id)}" alt="">
       <div><div class="nm">${esc(p.name_en)}</div>
-        <div class="meta"><span class="tag ${esc(p.cat)}">${esc(CAT[p.cat])}</span>${p.status === 'out' ? 'Out of stock' : 'Available'} · <a href="${PAGE[p.cat]}" target="_blank" rel="noopener">View page</a></div></div>
+        <div class="meta"><span class="tag ${esc(p.cat)}">${esc(CAT[p.cat])}</span>${p.status === 'out' ? 'Out of stock' : 'Available'}${p.by ? ' · added by ' + esc(p.by) : ''} · <a href="${PAGE[p.cat]}" target="_blank" rel="noopener">View page</a></div></div>
       <div class="act"><button type="button" class="tog">${p.status === 'out' ? 'Mark available' : 'Mark out of stock'}</button><button type="button" class="del">Delete</button></div>
     </li>`).join('');
 }
@@ -134,11 +137,11 @@ $('#list').addEventListener('click', async (e) => {
   const li = e.target.closest('li'); if (!li) return;
   const id = li.dataset.id, p = items.find((x) => x.id === id);
   if (e.target.classList.contains('tog')) {
-    try { await api('/api/products/' + id, { method: 'PATCH', body: { status: p.status === 'out' ? 'available' : 'out' } }); loadList(); } catch (err) { alertInline(li, err.message); }
+    try { await api('/api/admin/products/' + id, { method: 'PATCH', body: { status: p.status === 'out' ? 'available' : 'out' } }); loadList(); } catch (err) { alertInline(li, err.message); }
   }
   if (e.target.classList.contains('del')) {
     if (!e.target.classList.contains('sure')) { e.target.classList.add('sure'); e.target.textContent = 'Tap again to delete'; setTimeout(() => { e.target.classList.remove('sure'); e.target.textContent = 'Delete'; }, 4000); return; }
-    try { await api('/api/products/' + id, { method: 'DELETE' }); loadList(); } catch (err) { alertInline(li, err.message); }
+    try { await api('/api/admin/products/' + id, { method: 'DELETE' }); loadList(); } catch (err) { alertInline(li, err.message); }
   }
 });
 function alertInline(li, text) { const m = li.querySelector('.meta'); m.textContent = text; m.style.color = 'var(--pom)'; }
@@ -148,25 +151,16 @@ $('#pw-form').addEventListener('submit', async (ev) => {
   ev.preventDefault();
   const msg = $('#pw-msg');
   try {
-    await api('/api/account/password', { method: 'POST', body: { current: $('#pw-cur').value, next: $('#pw-new').value } });
+    await api('/api/admin/account/password', { method: 'POST', body: { current: $('#pw-cur').value, next: $('#pw-new').value } });
     $('#pw-cur').value = $('#pw-new').value = '';
     say(msg, 'Password updated. Other devices have been signed out.', true);
-  } catch (e) { say(msg, e.message); }
-});
-$('#ph-form').addEventListener('submit', async (ev) => {
-  ev.preventDefault();
-  const msg = $('#ph-msg');
-  try {
-    const r = await api('/api/account/phone', { method: 'POST', body: { phone: $('#ph').value, password: $('#ph-pw').value } });
-    $('#ph-cur').textContent = r.phone; $('#ph').value = $('#ph-pw').value = '';
-    say(msg, 'Recovery number saved.', true);
   } catch (e) { say(msg, e.message); }
 });
 
 // ---- quote requests from the website form
 let quotes = [];
 async function loadQuotes() {
-  try { quotes = (await api('/api/quotes')).items || []; } catch { quotes = []; }
+  try { quotes = (await api('/api/admin/quotes')).items || []; } catch { quotes = []; }
   renderQuotes();
 }
 function renderQuotes() {
@@ -188,7 +182,44 @@ $('#q-list').addEventListener('click', async (e) => {
   if (!e.target.classList.contains('del')) return;
   const li = e.target.closest('li');
   if (!e.target.classList.contains('sure')) { e.target.classList.add('sure'); e.target.textContent = 'Tap again to delete'; setTimeout(() => { e.target.classList.remove('sure'); e.target.textContent = 'Delete'; }, 4000); return; }
-  try { await api('/api/quotes/' + li.dataset.id, { method: 'DELETE' }); loadQuotes(); } catch (err) { li.querySelector(".qmsg").textContent = err.message; }
+  try { await api('/api/admin/quotes/' + li.dataset.id, { method: 'DELETE' }); loadQuotes(); } catch (err) { li.querySelector(".qmsg").textContent = err.message; }
+});
+
+// ---- team (owner only)
+let team = [];
+async function loadTeam() {
+  try { team = (await api('/api/admin/users')).items || []; } catch { team = []; }
+  $('#team').innerHTML = team.map((u) => `
+    <li data-u="${esc(u.username)}"><div><strong>${esc(u.username)}</strong> <span class="role ${u.role}">${u.role === 'owner' ? 'Owner' : 'Moderator'}</span></div>
+    ${u.role === 'owner' ? '<div class="small">You</div>' : '<div class="act"><button type="button" class="reset">New password</button><button type="button" class="del">Remove</button></div>'}
+    <form class="newpw" hidden><label>New password for ${esc(u.username)}</label><input type="text" autocomplete="off" minlength="8"><button class="btn btn-yellow btn-sm" type="submit">Save</button><p class="msg" role="alert"></p></form></li>`).join('');
+}
+$('#team').addEventListener('click', async (e) => {
+  const li = e.target.closest('li'); if (!li) return;
+  const name = li.dataset.u;
+  if (e.target.classList.contains('reset')) { const f = li.querySelector('.newpw'); f.hidden = !f.hidden; if (!f.hidden) f.querySelector('input').focus(); }
+  if (e.target.classList.contains('del')) {
+    if (!e.target.classList.contains('sure')) { e.target.classList.add('sure'); e.target.textContent = 'Tap again to remove'; setTimeout(() => { e.target.classList.remove('sure'); e.target.textContent = 'Remove'; }, 4000); return; }
+    try { await api('/api/admin/users/' + encodeURIComponent(name), { method: 'DELETE' }); loadTeam(); } catch (err) { alert(err.message); }
+  }
+});
+$('#team').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target, li = f.closest('li'), msg = f.querySelector('.msg');
+  try {
+    await api('/api/admin/users/' + encodeURIComponent(li.dataset.u), { method: 'PATCH', body: { password: f.querySelector('input').value } });
+    say(msg, 'Saved. Give them the new password; they have been signed out.', true); f.querySelector('input').value = '';
+  } catch (err) { say(msg, err.message); }
+});
+$('#team-form').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const msg = $('#t-msg');
+  try {
+    const { item } = await api('/api/admin/users', { method: 'POST', body: { username: $('#t-user').value, password: $('#t-pass').value } });
+    say(msg, `Added ${item.username}. Send them the website address, their username and the temporary password.`, true);
+    $('#t-user').value = ''; $('#t-pass').value = '';
+    loadTeam();
+  } catch (e) { say(msg, e.message); }
 });
 
 boot();

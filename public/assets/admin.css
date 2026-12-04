@@ -70,3 +70,14 @@ input:focus-visible,button:focus-visible,.drop:focus-within{outline:3px solid va
 .qlist .mailst{grid-column:1/-1;font-size:13px;font-weight:700;margin:0;color:var(--muted)}
 .qlist .mailst.ok{color:var(--green)}
 .qlist .mailst.bad{color:var(--pom)}
+.dash-head .role,.tlist .role{display:inline-block;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;background:var(--cream);color:var(--char);vertical-align:middle}
+.tlist .role.owner{background:var(--red);color:#fff}
+.tlist{list-style:none;margin:12px 0 18px;padding:0;display:grid;gap:8px}
+.tlist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid #efe6d9;border-radius:12px;padding:10px 12px}
+.tlist .act{display:flex;gap:6px;flex-wrap:wrap}
+.tlist .act button{font:inherit;font-size:13px;font-weight:700;border:2px solid #e6dccd;background:#fff;border-radius:10px;padding:6px 10px;min-height:38px;cursor:pointer}
+.tlist .act .del{border-color:#f1c5c2;color:var(--pom)}
+.tlist .act .del.sure{background:var(--pom);color:#fff;border-color:var(--pom)}
+.tlist .newpw{grid-column:1/-1}
+.tlist .newpw label{margin-top:4px}
+#team-form h3{margin:8px 0 0;font-size:18px}

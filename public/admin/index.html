@@ -4,7 +4,7 @@
 <link rel="icon" href="/assets/img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Playfair+Display:wght@900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=fbc5fcf09c"><link rel="stylesheet" href="/assets/admin.css?v=41163ea456"></head><body>
+<link rel="stylesheet" href="/assets/style.css?v=fbc5fcf09c"><link rel="stylesheet" href="/assets/admin.css?v=d47e2105c7"></head><body>
 <header class="site-header"><div class="brand"><a href="/"><img src="/assets/img/teba-logo.png" alt="TEBA logo"></a><nav class="nav"><a href="/">View website</a></nav></div>
 <button class="btn btn-sm signout" id="logout" hidden>Sign out</button></header>
 
@@ -18,12 +18,12 @@
       <p class="msg" id="login-msg" role="alert"></p>
       <button class="btn btn-red" type="submit">Sign in</button>
     </form>
-    <p class="small"><a href="/admin/reset.html">Forgot your password?</a></p>
+    <p class="small">Forgot your password? Moderators: ask the owner to set a new one. Owner: contact your website manager.</p>
   </section>
 
   <!-- Dashboard -->
   <section id="dash-view" hidden>
-    <div class="dash-head"><h1 class="serif">Manage products</h1><p>Signed in as <strong id="who"></strong></p></div>
+    <div class="dash-head"><h1 class="serif">TEBA back office</h1><p>Signed in as <strong id="who"></strong> <span class="role" id="role"></span></p></div>
 
     <section class="panel quotes-panel">
       <div class="qp-head"><h2>Quote requests <span class="count" id="q-count"></span></h2><p class="small">Every request from the website's quote form is also emailed to info@tebafoods.com.</p></div>
@@ -64,23 +64,26 @@
 
     <div class="dash-grid two">
       <form id="pw-form" class="panel" novalidate>
-        <h2>Change password</h2>
+        <h2>Your password</h2>
         <label for="pw-cur">Current password</label><input id="pw-cur" type="password" autocomplete="off">
         <label for="pw-new">New password <span class="opt">(at least 8 characters)</span></label><input id="pw-new" type="password" autocomplete="new-password" minlength="8">
         <p class="msg" id="pw-msg" role="alert"></p>
         <button class="btn btn-yellow" type="submit">Update password</button>
       </form>
-      <form id="ph-form" class="panel" novalidate>
-        <h2>Recovery phone number</h2>
-        <p class="small">Used to reset your password with a text-message code. Current: <strong id="ph-cur">not set</strong></p>
-        <p class="small warn" id="reset-warn" hidden>Text-message reset is not switched on in Cloudflare yet, so the code can't be sent until it is.</p>
-        <label for="ph">Phone number with country code</label><input id="ph" type="tel" placeholder="+201001234567" autocomplete="tel">
-        <label for="ph-pw">Your password</label><input id="ph-pw" type="password" autocomplete="off">
-        <p class="msg" id="ph-msg" role="alert"></p>
-        <button class="btn btn-yellow" type="submit">Save number</button>
-      </form>
+      <section class="panel" id="team-panel" hidden>
+        <h2>Team</h2>
+        <p class="small">Moderators can add and edit products and see quote requests. Only the owner can manage the team.</p>
+        <ul id="team" class="tlist"></ul>
+        <form id="team-form" novalidate>
+          <h3>Add a moderator</h3>
+          <label for="t-user">Username</label><input id="t-user" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="30" placeholder="e.g. ahmed">
+          <label for="t-pass">Temporary password <span class="opt">(at least 8 characters; they can change it after signing in)</span></label><input id="t-pass" type="text" autocomplete="off" maxlength="200">
+          <p class="msg" id="t-msg" role="alert"></p>
+          <button class="btn btn-yellow" type="submit">Add moderator</button>
+        </form>
+      </section>
     </div>
   </section>
 </main>
-<script src="/assets/admin.js?v=e49a9594c9"></script>
+<script src="/assets/admin.js?v=6868978c4c"></script>
 </body></html>
