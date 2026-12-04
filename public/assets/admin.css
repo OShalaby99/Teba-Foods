@@ -106,3 +106,6 @@ input:focus-visible,button:focus-visible,.drop:focus-within{outline:3px solid va
 .pcol .none{display:block!important;color:var(--muted);font-size:14px;padding:6px;border:0!important}
 @media (max-width:1000px){.pcols{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:680px){.pcols{grid-template-columns:minmax(0,1fr)}}
+.role.admin{background:#111!important;color:#fff!important}
+.role.owner{background:var(--red)!important;color:#fff!important}
+.role.moderator{background:var(--green)!important;color:#fff!important}

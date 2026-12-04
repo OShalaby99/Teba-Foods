@@ -26,23 +26,26 @@ async function boot() {
   $('#u').focus();
 }
 let ME = null;
+const ROLE_NAME = { admin: 'Site Admin', owner: 'Owner', moderator: 'Moderator' };
+const RANK = { moderator: 1, owner: 2, admin: 3 };
 function showDash(me) {
   ME = me;
   $('#login-view').hidden = true;
   $('#dash-view').hidden = false;
   $('#logout').hidden = false;
   $('#who').textContent = me.username;
-  $('#role').textContent = me.role === 'owner' ? 'Owner' : 'Moderator';
-  $('#dash-title').textContent = me.role === 'owner' ? 'Owner dashboard' : 'Moderator dashboard';
+  $('#role').textContent = ROLE_NAME[me.role] || me.role;
+  $('#role').className = 'role ' + me.role;
+  $('#dash-title').textContent = (ROLE_NAME[me.role] || '') + ' dashboard';
   document.title = ($('#dash-title').textContent) + ' | TEBA';
-  const owner = me.role === 'owner';
+  const owner = me.role === 'owner' || me.role === 'admin'; // full access
   $('#team-panel').hidden = !owner;
   $('#pw-form').hidden = !owner;
   $('#owner-grid').hidden = !owner;
   $('#list-panel').hidden = !owner;
   $('#prod-grid').classList.add('solo');
   loadQuotes();
-  if (owner) { loadList(); loadTeam(); }
+  if (owner) { loadTeam().then(loadList); }
 }
 
 $('#login-form').addEventListener('submit', async (ev) => {
@@ -127,8 +130,10 @@ async function loadList() {
 // "Owner" for products the owner added, otherwise "Moderator – <username>".
 function addedBy(p) {
   if (!p.by) return 'Site Admin';
-  const u = team.find((x) => x.username.toLowerCase() === String(p.by).toLowerCase());
-  if ((u && u.role === 'owner') || (ME && ME.role === 'owner' && ME.username.toLowerCase() === String(p.by).toLowerCase()) || p.by === 'Owner') return 'Owner';
+  const name = String(p.by).toLowerCase();
+  const u = team.find((x) => x.username.toLowerCase() === name) || (ME && ME.username.toLowerCase() === name ? ME : null);
+  if ((u && u.role === 'admin') || p.by === 'Admin') return 'Site Admin';
+  if ((u && u.role === 'owner') || p.by === 'Owner') return 'Owner';
   return 'Moderator – ' + p.by;
 }
 function renderList() {
@@ -206,10 +211,19 @@ $('#q-list').addEventListener('click', async (e) => {
 let team = [];
 async function loadTeam() {
   try { team = (await api('/api/admin/users')).items || []; } catch { team = []; }
-  $('#team').innerHTML = team.map((u) => `
-    <li data-u="${esc(u.username)}"><div><strong>${esc(u.username)}</strong> <span class="role ${u.role}">${u.role === 'owner' ? 'Owner' : 'Moderator'}</span></div>
-    ${u.role === 'owner' ? '<div class="small">You</div>' : '<div class="act"><button type="button" class="reset">New password</button><button type="button" class="del">Remove</button></div>'}
-    <form class="newpw" hidden><label>New password for ${esc(u.username)}</label><input type="text" autocomplete="off" minlength="8"><button class="btn btn-yellow btn-sm" type="submit">Save</button><p class="msg" role="alert"></p></form></li>`).join('');
+  $('#team').innerHTML = team
+    .slice().sort((a, b) => (RANK[b.role] || 0) - (RANK[a.role] || 0))
+    .map((u) => {
+      const self = ME && u.username === ME.username;
+      const canEdit = !self && ME && (RANK[ME.role] || 0) > (RANK[u.role] || 0);
+      const acts = self ? '<div class="small">You</div>'
+        : canEdit ? `<div class="act"><button type="button" class="reset">New password</button>${u.role === 'moderator' ? '<button type="button" class="del">Remove</button>' : ''}</div>`
+        : '<div class="small">Protected</div>';
+      return `
+    <li data-u="${esc(u.username)}"><div><strong>${esc(u.username)}</strong> <span class="role ${esc(u.role)}">${esc(ROLE_NAME[u.role] || u.role)}</span></div>
+    ${acts}
+    ${canEdit ? `<form class="newpw" hidden><label>New password for ${esc(u.username)}</label><input type="text" autocomplete="off" minlength="8"><button class="btn btn-yellow btn-sm" type="submit">Save</button><p class="msg" role="alert"></p></form>` : ''}</li>`;
+    }).join('');
 }
 $('#team').addEventListener('click', async (e) => {
   const li = e.target.closest('li'); if (!li) return;
