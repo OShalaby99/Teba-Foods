@@ -6,7 +6,7 @@ export const onRequestDelete = handle(async ({ request, env, params }) => {
   const next = list.filter((p) => p.id !== params.id);
   if (next.length === list.length) throw new HttpError(404, 'That product no longer exists.');
   await saveProducts(env, next);
-  await kv(env).delete('img:' + params.id);
+  if (!params.id.startsWith('b-')) await kv(env).delete('img:' + params.id);
   return json({ ok: true });
 });
 

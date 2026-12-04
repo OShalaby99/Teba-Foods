@@ -123,14 +123,23 @@ async function loadList() {
   try { items = (await api('/api/admin/products')).items || []; } catch { items = []; }
   renderList();
 }
+// "Site Admin" for the original catalogue and anything without a recorded author,
+// "Owner" for products the owner added, otherwise the moderator's username.
+function addedBy(p) {
+  if (!p.by) return 'Site Admin';
+  const u = team.find((x) => x.username.toLowerCase() === String(p.by).toLowerCase());
+  if ((u && u.role === 'owner') || (ME && ME.role === 'owner' && ME.username.toLowerCase() === String(p.by).toLowerCase()) || p.by === 'Owner') return 'Owner';
+  return p.by;
+}
 function renderList() {
-  const shown = items.filter((p) => filter === 'all' || p.cat === filter).sort((a, b) => b.created - a.created);
+  const shown = items.filter((p) => filter === 'all' || p.cat === filter)
+    .sort((a, b) => (b.created || 0) - (a.created || 0) || (a.order ?? 0) - (b.order ?? 0));
   $('#empty').hidden = shown.length > 0;
   $('#list').innerHTML = shown.map((p) => `
     <li data-id="${esc(p.id)}">
-      <img src="/api/img/${esc(p.id)}" alt="">
+      <img src="${esc(p.img || '/api/img/' + p.id)}" alt="">
       <div><div class="nm">${esc(p.name_en)}</div>
-        <div class="by">Added by <strong>${esc(p.by || 'Site Admin')}</strong>${p.created ? ' · ' + esc(new Date(p.created).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })) : ''}</div>
+        <div class="by">Added by <strong>${esc(addedBy(p))}</strong>${p.created ? ' · ' + esc(new Date(p.created).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })) : ''}</div>
         <div class="meta"><span class="tag ${esc(p.cat)}">${esc(CAT[p.cat])}</span>${p.status === 'out' ? 'Out of stock' : 'Available'} · <a href="${PAGE[p.cat]}" target="_blank" rel="noopener">View page</a></div></div>
       <div class="act"><button type="button" class="tog">${p.status === 'out' ? 'Mark available' : 'Mark out of stock'}</button><button type="button" class="del">Delete</button></div>
     </li>`).join('');
