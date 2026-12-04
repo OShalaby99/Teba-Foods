@@ -14,7 +14,7 @@ LANGS = ['en', 'it', 'ar']
 LOCALE = {'en': 'en_US', 'it': 'it_IT', 'ar': 'ar_EG'}
 MAP = 'https://maps.app.goo.gl/G19PtxW7HAPF7esXA'
 # Cloudflare Turnstile site key for the quote form (public). Leave empty to switch the bot check off.
-TURNSTILE_SITEKEY = ''
+TURNSTILE_SITEKEY = '0x4AAAAAAGf6fa8LFEsqWMus'
 
 FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Playfair+Display:wght@900&display=swap" rel="stylesheet">'
 WAVE = '<svg class="wave" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 H1440 V40 C1180,85 900,92 640,70 C420,52 200,48 0,70 Z" fill="#E1251B"/><path d="M0,70 C200,48 420,52 640,70 C900,92 1180,85 1440,40" fill="none" stroke="#F7D730" stroke-width="7"/></svg>'
