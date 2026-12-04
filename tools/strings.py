@@ -160,4 +160,5 @@ S = {
  'chat.messenger': ('Messenger', 'Messenger', 'ماسنجر'),
  'chat.wa': ('WhatsApp', 'WhatsApp', 'واتساب'),
  'chat.hours': ('We reply Sat–Thu, 8:00 AM – 4:00 PM', 'Rispondiamo sab–gio, 8:00–16:00', 'نرد من السبت إلى الخميس، 8 صباحًا – 4 مساءً'),
+ 'q.bot': ('Please wait a moment for the security check to finish, then send again.', 'Attendi qualche istante che il controllo di sicurezza finisca, poi invia di nuovo.', 'يرجى الانتظار لحظة حتى ينتهي التحقق الأمني، ثم أعد الإرسال.'),
 }

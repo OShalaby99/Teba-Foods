@@ -13,6 +13,8 @@ SITE = 'https://tebafoods.com'
 LANGS = ['en', 'it', 'ar']
 LOCALE = {'en': 'en_US', 'it': 'it_IT', 'ar': 'ar_EG'}
 MAP = 'https://maps.app.goo.gl/G19PtxW7HAPF7esXA'
+# Cloudflare Turnstile site key for the quote form (public). Leave empty to switch the bot check off.
+TURNSTILE_SITEKEY = ''
 
 FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Playfair+Display:wght@900&display=swap" rel="stylesheet">'
 WAVE = '<svg class="wave" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 H1440 V40 C1180,85 900,92 640,70 C420,52 200,48 0,70 Z" fill="#E1251B"/><path d="M0,70 C200,48 420,52 640,70 C900,92 1180,85 1440,40" fill="none" stroke="#F7D730" stroke-width="7"/></svg>'
@@ -214,7 +216,7 @@ def build_quote():
     chips = ''.join(f'<label><input type="checkbox" name="interest" value="{v}"><span>{T(k)}</span></label>'
                     for v, k in [('Fruits', 'nav.fruits'), ('Vegetables', 'nav.vegetables'), ('Frozen pulp', 'nav.pulp'), ('Other', 'q.other')])
     msgs = ' '.join(f'data-{a}="{esc(T(k))}"' for a, k in [('req', 'q.req'), ('bademail', 'q.bademail'), ('badphone', 'q.badphone'),
-                                                          ('sending', 'q.sending'), ('err', 'q.err')])
+                                                          ('sending', 'q.sending'), ('err', 'q.err'), ('bot', 'q.bot')])
     s = head('q.title', 'q.desc', '/quote/', (crumbs,)) + header('quote', '/quote/') + f"""
 <main><section class="page-hero">{X('p', 'q.eyebrow', ' class="eyebrow"')}{X('h1', 'q.h1', ' class="serif"')}{X('p', 'q.sub')}</section>{WAVE}
 <section class="section quote-wrap">
@@ -229,7 +231,7 @@ def build_quote():
   </div>
   <fieldset class="f"><legend>{T('q.interest')} {opt}</legend><div class="chips">{chips}</div></fieldset>
   <div class="f"><label for="q-msg">{T('q.msg')}</label><textarea id="q-msg" name="message" rows="6" maxlength="3000" placeholder="{esc(T('q.msg.ph'))}" required></textarea><p class="err" aria-live="polite"></p></div>
-  <div class="hp" aria-hidden="true"><label>Leave empty<input name="_honey" tabindex="-1" autocomplete="off"></label></div>
+  <div class="hp" aria-hidden="true"><label>Leave empty<input name="_honey" tabindex="-1" autocomplete="off"></label></div>{f'<div class="ts" id="q-ts" data-sitekey="{TURNSTILE_SITEKEY}"></div>' if TURNSTILE_SITEKEY else ''}
   <p class="form-err" role="alert"></p>
   <button class="btn btn-red" type="submit">{T('q.send')}</button>
   <p class="small">{T('q.privacy')}</p>
@@ -240,7 +242,7 @@ def build_quote():
 <p><a class="btn btn-wa" href="https://wa.me/201032217921" target="_blank" rel="noopener">{T('cta.wa')}</a></p>
 <p><a href="mailto:info@tebafoods.com"><bdo dir="ltr">info@tebafoods.com</bdo></a></p></aside>
 </section></main>
-<script src="/assets/quote.js" defer></script>""" + footer()
+{'<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>' if TURNSTILE_SITEKEY else ''}<script src="/assets/quote.js" defer></script>""" + footer()
     write(out('/quote/'), s)
 
 
