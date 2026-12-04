@@ -1,7 +1,7 @@
 import { handle, json, readJson, getUsers, saveUsers, findUser, checkPassword, createSession, limit, HttpError } from '../../../lib/core.js';
 
 export const onRequestPost = handle(async ({ request, env }) => {
-  await limit(env, request, 'login', 8, 900);
+  await limit(env, request, 'login-v2', 8, 900); // bucket renamed to clear earlier lockouts
   const { username, password } = await readJson(request, 4096);
   const users = await getUsers(env);
   const user = findUser(users, username);
