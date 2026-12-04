@@ -1,7 +1,7 @@
 import { handle, json, readJson, requireUser, getProducts, saveProducts, kv, cleanText, HttpError } from '../../../../lib/core.js';
 
 export const onRequestDelete = handle(async ({ request, env, params }) => {
-  await requireUser(env, request);
+  await requireUser(env, request, 'owner');
   const list = await getProducts(env);
   const next = list.filter((p) => p.id !== params.id);
   if (next.length === list.length) throw new HttpError(404, 'That product no longer exists.');
@@ -11,7 +11,7 @@ export const onRequestDelete = handle(async ({ request, env, params }) => {
 });
 
 export const onRequestPatch = handle(async ({ request, env, params }) => {
-  const me = await requireUser(env, request);
+  const me = await requireUser(env, request, 'owner');
   const body = await readJson(request, 4096);
   const list = await getProducts(env);
   const p = list.find((x) => x.id === params.id);

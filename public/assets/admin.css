@@ -82,3 +82,6 @@ input:focus-visible,button:focus-visible,.drop:focus-within{outline:3px solid va
 .tlist .newpw label{margin-top:4px}
 #team-form h3{margin:8px 0 0;font-size:18px}
 .panel .lead{margin:-8px 0 8px}
+.dash-grid.solo{grid-template-columns:minmax(0,1fr);max-width:720px}
+.plist .by{font-size:13px;color:var(--char);margin:2px 0}
+.plist .by strong{color:var(--green)}

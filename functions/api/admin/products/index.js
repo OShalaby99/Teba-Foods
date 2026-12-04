@@ -1,8 +1,8 @@
 import { handle, json, readJson, requireUser, getProducts, saveProducts, kv, cleanText, CATS, HttpError, b64 } from '../../../../lib/core.js';
 
-// Team: full list (with who added each product), and adding products.
+// Owner: full list with who added each product. Owner and moderators: add products.
 export const onRequestGet = handle(async ({ request, env }) => {
-  await requireUser(env, request);
+  await requireUser(env, request, 'owner');
   return json({ items: await getProducts(env) });
 });
 

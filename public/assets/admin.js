@@ -35,10 +35,14 @@ function showDash(me) {
   $('#role').textContent = me.role === 'owner' ? 'Owner' : 'Moderator';
   $('#dash-title').textContent = me.role === 'owner' ? 'Owner dashboard' : 'Moderator dashboard';
   document.title = ($('#dash-title').textContent) + ' | TEBA';
-  $('#team-panel').hidden = me.role !== 'owner';
-  loadList();
+  const owner = me.role === 'owner';
+  $('#team-panel').hidden = !owner;
+  $('#pw-form').hidden = !owner;
+  $('#owner-grid').hidden = !owner;
+  $('#list-panel').hidden = !owner;
+  $('#prod-grid').classList.toggle('solo', !owner);
   loadQuotes();
-  if (me.role === 'owner') loadTeam();
+  if (owner) { loadList(); loadTeam(); }
 }
 
 $('#login-form').addEventListener('submit', async (ev) => {
@@ -107,7 +111,7 @@ $('#add-form').addEventListener('submit', async (ev) => {
     say(msg, `Added “${item.name_en}” to the ${CAT[cat]} page.`, true);
     ['#name_en', '#name_it', '#name_ar'].forEach((s) => ($(s).value = ''));
     photoData = null; $('#photo').value = ''; $('#preview').hidden = true; $('#drop-text').hidden = false;
-    loadList();
+    if (ME && ME.role === 'owner') loadList();
   } catch (e) { say(msg, e.message); }
   btn.disabled = false;
 });
@@ -126,7 +130,8 @@ function renderList() {
     <li data-id="${esc(p.id)}">
       <img src="/api/img/${esc(p.id)}" alt="">
       <div><div class="nm">${esc(p.name_en)}</div>
-        <div class="meta"><span class="tag ${esc(p.cat)}">${esc(CAT[p.cat])}</span>${p.status === 'out' ? 'Out of stock' : 'Available'}${p.by ? ' · added by ' + esc(p.by) : ''} · <a href="${PAGE[p.cat]}" target="_blank" rel="noopener">View page</a></div></div>
+        <div class="by">Added by <strong>${esc(p.by || 'Site Admin')}</strong>${p.created ? ' · ' + esc(new Date(p.created).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })) : ''}</div>
+        <div class="meta"><span class="tag ${esc(p.cat)}">${esc(CAT[p.cat])}</span>${p.status === 'out' ? 'Out of stock' : 'Available'} · <a href="${PAGE[p.cat]}" target="_blank" rel="noopener">View page</a></div></div>
       <div class="act"><button type="button" class="tog">${p.status === 'out' ? 'Mark available' : 'Mark out of stock'}</button><button type="button" class="del">Delete</button></div>
     </li>`).join('');
 }
@@ -218,7 +223,7 @@ $('#team-form').addEventListener('submit', async (ev) => {
   const msg = $('#t-msg');
   try {
     const { item } = await api('/api/admin/users', { method: 'POST', body: { username: $('#t-user').value, password: $('#t-pass').value } });
-    say(msg, `Added ${item.username}. Send them the website address, their username and the temporary password.`, true);
+    say(msg, `Added ${item.username}. Send them the address tebafoods.com/admin, their username and password, and add their email to the Cloudflare Access list.`, true);
     $('#t-user').value = ''; $('#t-pass').value = '';
     loadTeam();
   } catch (e) { say(msg, e.message); }

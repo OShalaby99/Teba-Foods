@@ -4,7 +4,7 @@
 <link rel="icon" href="/assets/img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Playfair+Display:wght@900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=fbc5fcf09c"><link rel="stylesheet" href="/assets/admin.css?v=21561d1a16"></head><body>
+<link rel="stylesheet" href="/assets/style.css?v=fbc5fcf09c"><link rel="stylesheet" href="/assets/admin.css?v=a1dbe9dbfb"></head><body>
 <header class="site-header"><div class="brand"><a href="/"><img src="/assets/img/teba-logo.png" alt="TEBA logo"></a><nav class="nav"><a href="/">View website</a></nav></div>
 <button class="btn btn-sm signout" id="logout" hidden>Sign out</button></header>
 
@@ -32,7 +32,7 @@
       <p class="empty" id="q-empty" hidden>No quote requests yet.</p>
     </section>
 
-    <div class="dash-grid">
+    <div class="dash-grid" id="prod-grid">
       <form id="add-form" class="panel" novalidate>
         <h2>Add a new product</h2>
         <label>Category</label>
@@ -53,8 +53,8 @@
         <p class="small">It appears on the matching page right away. If a name is left empty in Italian or Arabic, the English name is shown.</p>
       </form>
 
-      <div class="panel">
-        <h2>Products you added</h2>
+      <div class="panel" id="list-panel" hidden>
+        <h2>Added products</h2>
         <div class="filters" role="tablist">
           <button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="fruits" aria-pressed="false">Fruits</button><button type="button" data-f="vegetables" aria-pressed="false">Vegetables</button><button type="button" data-f="pulp" aria-pressed="false">Pulp</button>
         </div>
@@ -63,8 +63,8 @@
       </div>
     </div>
 
-    <div class="dash-grid two">
-      <form id="pw-form" class="panel" novalidate>
+    <div class="dash-grid two" id="owner-grid" hidden>
+      <form id="pw-form" class="panel" novalidate hidden>
         <h2>Your password</h2>
         <label for="pw-cur">Current password</label><input id="pw-cur" type="password" autocomplete="off">
         <label for="pw-new">New password <span class="opt">(at least 8 characters)</span></label><input id="pw-new" type="password" autocomplete="new-password" minlength="8">
@@ -73,12 +73,12 @@
       </form>
       <section class="panel" id="team-panel" hidden>
         <h2>Team</h2>
-        <p class="small">Moderators can add and edit products and see quote requests. Only the owner can manage the team.</p>
+        <p class="small">Moderators can add new products and see quote requests. Only the owner can edit or delete products, change passwords and manage the team.</p>
         <ul id="team" class="tlist"></ul>
         <form id="team-form" novalidate>
           <h3>Add a moderator</h3>
           <label for="t-user">Username</label><input id="t-user" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="30" placeholder="e.g. ahmed">
-          <label for="t-pass">Temporary password <span class="opt">(at least 8 characters; they can change it after signing in)</span></label><input id="t-pass" type="text" autocomplete="off" maxlength="200">
+          <label for="t-pass">Password <span class="opt">(at least 8 characters)</span></label><input id="t-pass" type="text" autocomplete="off" maxlength="200">
           <p class="msg" id="t-msg" role="alert"></p>
           <button class="btn btn-yellow" type="submit">Add moderator</button>
         </form>
@@ -86,5 +86,5 @@
     </div>
   </section>
 </main>
-<script src="/assets/admin.js?v=d0c7b4a39b"></script>
+<script src="/assets/admin.js?v=fa10ea242e"></script>
 </body></html>
