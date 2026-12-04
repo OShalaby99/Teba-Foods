@@ -139,7 +139,7 @@ function renderList() {
     <li data-id="${esc(p.id)}">
       <img src="${esc(p.img || '/api/img/' + p.id)}" alt="">
       <div><div class="nm">${esc(p.name_en)}</div>
-        <div class="by">Added by <strong>${esc(addedBy(p))}</strong>${p.created ? ' · ' + esc(new Date(p.created).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })) : ''}</div>
+        <div class="by">Added by <strong class="by-${addedBy(p) === 'Site Admin' ? 'admin' : addedBy(p) === 'Owner' ? 'owner' : 'mod'}">${esc(addedBy(p))}</strong>${p.created ? ' · ' + esc(new Date(p.created).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })) : ''}</div>
         <div class="meta"><span class="tag ${esc(p.cat)}">${esc(CAT[p.cat])}</span>${p.status === 'out' ? 'Out of stock' : 'Available'} · <a href="${PAGE[p.cat]}" target="_blank" rel="noopener">View page</a></div></div>
       <div class="act"><button type="button" class="tog">${p.status === 'out' ? 'Mark available' : 'Mark out of stock'}</button><button type="button" class="del">Delete</button></div>
     </li>`).join('');

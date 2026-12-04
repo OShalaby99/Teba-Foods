@@ -84,4 +84,6 @@ input:focus-visible,button:focus-visible,.drop:focus-within{outline:3px solid va
 .panel .lead{margin:-8px 0 8px}
 .dash-grid.solo{grid-template-columns:minmax(0,1fr);max-width:720px}
 .plist .by{font-size:13px;color:var(--char);margin:2px 0}
-.plist .by strong{color:var(--green)}
+.plist .by strong.by-admin{color:#111}
+.plist .by strong.by-owner{color:var(--red)}
+.plist .by strong.by-mod{color:var(--green)}
