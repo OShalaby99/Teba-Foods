@@ -124,12 +124,12 @@ async function loadList() {
   renderList();
 }
 // "Site Admin" for the original catalogue and anything without a recorded author,
-// "Owner" for products the owner added, otherwise the moderator's username.
+// "Owner" for products the owner added, otherwise "Moderator – <username>".
 function addedBy(p) {
   if (!p.by) return 'Site Admin';
   const u = team.find((x) => x.username.toLowerCase() === String(p.by).toLowerCase());
   if ((u && u.role === 'owner') || (ME && ME.role === 'owner' && ME.username.toLowerCase() === String(p.by).toLowerCase()) || p.by === 'Owner') return 'Owner';
-  return p.by;
+  return 'Moderator – ' + p.by;
 }
 function renderList() {
   const shown = items.filter((p) => filter === 'all' || p.cat === filter)
