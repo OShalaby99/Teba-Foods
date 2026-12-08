@@ -41,10 +41,20 @@ Sign-in is two steps: Cloudflare Access email code, then a TEBA username and pas
 | Role | Can do |
 |---|---|
 | Site Admin | Everything. Protected: cannot be changed or removed by the owner. Can set a new owner password. |
-| Owner | All products (add, mark out of stock, delete), quote requests, own password, add/reset/remove moderators. |
+| Owner | All products (add, mark out of stock, delete), certificates, previous clients, quote requests, own password, add/reset/remove moderators. |
 | Moderator | Add products and see quote requests. |
 
 New team members also need their email added to the Cloudflare Access policy.
+
+## Certificates and previous clients
+
+Managed in the Back Office by the owner and Site Admin. Stored in KV (`certs`, `clients`; images as `img:<id>`).
+
+- **Certificates** appear on `/certificates/` (all three languages) and as the latest four on the home page.
+  Visitors can open each one full-size. Certificates past their "valid until" date are hidden automatically.
+- **Previous clients** appear as a "Trusted by" logo band on the home page, the Certificates page and the quote page,
+  in the order set in the Back Office. A client without a logo is shown by name.
+- Both sections stay hidden on the website until something has been added.
 
 ## Quote form (`/quote`, also `/quotebuilder`)
 

@@ -33,7 +33,7 @@ def plain(s): return html.unescape(s.replace('<br>', ' '))
 
 
 NAV = [('/', 'nav.home', 'home'), ('/fruits/', 'nav.fruits', 'fruits'), ('/vegetables/', 'nav.vegetables', 'vegetables'),
-       ('/frozen-pulp/', 'nav.pulp', 'pulp'), ('/#about', 'nav.about', 'about')]
+       ('/frozen-pulp/', 'nav.pulp', 'pulp'), ('/certificates/', 'nav.certs', 'certs'), ('/#about', 'nav.about', 'about')]
 
 BUSINESS = {
     '@context': 'https://schema.org',
@@ -157,6 +157,7 @@ def build_home():
 <div class="item reveal" data-d="200"><p class="ico" aria-hidden="true">❄️</p>{X('p', 'trust.cold')}</div>
 <div class="item reveal" data-d="300"><p class="ico" aria-hidden="true">🤝</p>{X('p', 'trust.partners')}</div>
 </div></section>
+{clients_band()}
 <section class="section" id="products">{X('p', 'home.range', ' class="eyebrow" style="color:var(--green)"')}{X('h2', 'home.cats', ' class="serif reveal"')}
 <div class="grid g3">
 {card('mixed-vegetables.jpg', 'cat.veg', band=G, ratio='4/3', subk='cat.veg.sub', href=P('/vegetables/'))}
@@ -179,13 +180,14 @@ def build_home():
 <div class="box reveal" data-d="200">{X('h3', 'why.b3')}{X('p', 'why.b3p')}</div>
 <div class="box reveal" data-d="300">{X('h3', 'why.b4')}{X('p', 'why.b4p')}</div>
 </div></section>
+{certs_strip()}
 <section class="section loc" id="location"><div class="reveal">{X('p', 'loc.eyebrow', ' class="eyebrow" style="color:var(--green)"')}{X('h2', 'loc.h2', ' class="serif"')}{X('p', 'loc.p')}
 <div class="btns"><a class="btn btn-red" href="{MAP}" target="_blank" rel="noopener">{T('foot.map')}</a><a class="btn btn-outline-dark" href="tel:+201032217921">{T('loc.call')}</a></div></div>
 <div class="map reveal" data-d="150"><iframe title="{esc(plain(T('loc.h2')))}" src="https://www.google.com/maps?q=30.3874843,31.1928052&amp;z=15&amp;hl={L}&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div></section>
 <section class="section"><div class="cta reveal"><div>{X('h2', 'cta.h2', ' class="serif"')}
 {X('p', 'cta.p')}</div>
 <div class="btns"><a class="btn btn-yellow" href="{P('/quote/')}">{T('cta.quote')}</a><a class="btn btn-white" href="https://wa.me/201032217921" target="_blank" rel="noopener">{T('cta.wa')}</a></div></div></section></main>
-""" + footer()
+{SHOWCASE_JS()}""" + footer()
     write(out('/'), h)
 
 
@@ -206,6 +208,34 @@ def build_page(path, active, pre, prev, nxt, prods, cat, band, cols, ratio, note
 <section class="section"><div class="grid {cols}" id="grid" data-cat="{cat}" data-band="{band}" data-ratio="{ratio}">{cards}</div>{X('p', note, ' class="note"')}</section></main>
 <script src="/assets/products.js" defer></script>""" + footer()
     write(out(path), s)
+
+
+def clients_band(extra_cls=''):
+    """'Trusted by' logo band. Hidden until the Back Office has at least one client."""
+    return f"""<section class="section clients {extra_cls}" data-show="clients" hidden><div class="clients-head reveal">{X('p', 'cl.eyebrow', ' class="eyebrow" style="color:var(--red)"')}{X('h2', 'cl.h2', ' class="serif"')}{X('p', 'cl.sub')}</div><div class="logos"></div></section>"""
+
+
+def certs_strip():
+    """Home page: latest certificates, hidden until one is published."""
+    return f"""<section class="section certs-home" data-show="certs" data-limit="4" hidden><div class="certs-head reveal"><div>{X('p', 'hc.eyebrow', ' class="eyebrow" style="color:var(--green)"')}{X('h2', 'hc.h2', ' class="serif"')}</div><a class="btn btn-outline-dark btn-sm" href="{P('/certificates/')}">{T('hc.all')} <span class="arr" aria-hidden="true">→</span></a></div><div class="cert-grid"></div></section>"""
+
+
+SHOWCASE_DATA = lambda: ' '.join(f'data-{a}="{esc(T(k))}"' for a, k in [('issuer', 'certs.issuer'), ('no', 'certs.no'), ('valid', 'certs.valid'), ('view', 'certs.view'), ('close', 'certs.close')])
+SHOWCASE_JS = lambda: f'<script src="/assets/showcase.js" defer {SHOWCASE_DATA()} id="showcase-js"></script>'
+
+
+def build_certs():
+    crumbs = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': 1, 'name': plain(T('nav.home')), 'item': SITE + P('/')},
+        {'@type': 'ListItem', 'position': 2, 'name': plain(T('certs.h1')), 'item': SITE + P('/certificates/')}]}
+    s = head('certs.title', 'certs.desc', '/certificates/', (crumbs,)) + header('certs', '/certificates/') + f"""
+<main><section class="page-hero">{X('p', 'certs.eyebrow', ' class="eyebrow"')}{X('h1', 'certs.h1', ' class="serif"')}{X('p', 'certs.sub')}</section>{WAVE}
+<section class="section certs-page" data-show="certs" data-always="1"><div class="cert-grid"></div>
+<p class="certs-empty" data-empty hidden>{T('certs.empty')}</p>
+<div class="certs-ask"><p>{T('certs.ask')}</p><div class="btns"><a class="btn btn-red" href="{P('/quote/')}">{T('cta.quote')}</a><a class="btn btn-outline-dark" href="https://wa.me/201032217921" target="_blank" rel="noopener">{T('cta.wa')}</a></div></div></section>
+{clients_band('on-cream')}</main>
+{SHOWCASE_JS()}""" + footer()
+    write(out('/certificates/'), s)
 
 
 def build_quote():
@@ -241,14 +271,16 @@ def build_quote():
 <p><a class="btn btn-white-ol" href="tel:+201032217921"><bdo dir="ltr">+20 103 221 7921</bdo></a></p>
 <p><a class="btn btn-wa" href="https://wa.me/201032217921" target="_blank" rel="noopener">{T('cta.wa')}</a></p>
 <p><a href="mailto:info@tebafoods.com"><bdo dir="ltr">info@tebafoods.com</bdo></a></p></aside>
-</section></main>
-{'<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>' if TURNSTILE_SITEKEY else ''}<script src="/assets/quote.js" defer></script>""" + footer()
+</section>
+{clients_band('on-cream')}</main>
+{SHOWCASE_JS()}{'<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>' if TURNSTILE_SITEKEY else ''}<script src="/assets/quote.js" defer></script>""" + footer()
     write(out('/quote/'), s)
 
 
 for L in LANGS:
     build_home()
     build_quote()
+    build_certs()
     for pg in PAGES:
         build_page(*pg)
 
@@ -257,7 +289,7 @@ write('404.html', head('nf.title', 'nf.desc', '/').replace('<link rel="canonical
       + header('', '/') + f'<main><section class="page-hero">{X("h1", "nf.h1", " class=\"serif\"")}{X("p", "nf.p")}<p style="margin-top:20px"><a class="btn btn-yellow" href="/">{T("nf.back")}</a></p></section></main>' + WAVE + '<div style="height:60px"></div>' + footer())
 
 # sitemap with language alternates
-paths = ['/'] + [p[0] for p in PAGES] + ['/quote/']
+paths = ['/'] + [p[0] for p in PAGES] + ['/certificates/', '/quote/']
 urls = []
 for path in paths:
     for l in LANGS:

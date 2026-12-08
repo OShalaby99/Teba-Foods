@@ -4,7 +4,7 @@
 <link rel="icon" href="/assets/img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Playfair+Display:wght@900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=e8ce81737d"><link rel="stylesheet" href="/assets/admin.css?v=a88dd061e0"></head><body>
+<link rel="stylesheet" href="/assets/style.css?v=57625ea3ae"><link rel="stylesheet" href="/assets/admin.css?v=db8381ecef"></head><body>
 <header class="site-header"><div class="brand"><a href="/"><img src="/assets/img/teba-logo.png" alt="TEBA logo"></a><nav class="nav"><a href="/">View website</a></nav></div>
 <button class="btn btn-sm signout" id="logout" hidden>Sign out</button></header>
 
@@ -64,6 +64,46 @@
       </div>
     </section>
 
+    <div class="dash-grid two" id="showcase-grid" hidden>
+      <section class="panel sc-panel cert-panel">
+        <h2>Certificates</h2>
+        <p class="small">Shown on the Certificates page and the home page. Expired certificates are hidden from the website automatically.</p>
+        <form id="cert-form" novalidate>
+          <label for="c-title">Certificate name in English <span class="req">(required)</span></label><input id="c-title" maxlength="120" placeholder="e.g. ISO 22000:2018 Food Safety Management">
+          <div class="two-in">
+            <div><label for="c-title-it">Name in Italian <span class="opt">(optional)</span></label><input id="c-title-it" maxlength="120"></div>
+            <div><label for="c-title-ar">Name in Arabic <span class="opt">(optional)</span></label><input id="c-title-ar" maxlength="120" dir="rtl"></div>
+          </div>
+          <div class="two-in">
+            <div><label for="c-issuer">Issued by <span class="opt">(optional)</span></label><input id="c-issuer" maxlength="120" placeholder="e.g. SGS, Bureau Veritas"></div>
+            <div><label for="c-number">Certificate number <span class="opt">(optional)</span></label><input id="c-number" maxlength="80"></div>
+          </div>
+          <label for="c-valid">Valid until <span class="opt">(optional)</span></label><input id="c-valid" type="date">
+          <label for="c-photo">Photo or scan of the certificate</label>
+          <label class="drop" id="c-drop"><input id="c-photo" type="file" accept="image/jpeg,image/png,image/webp"><span>Choose a photo or drop it here</span><img alt="" hidden></label>
+          <p class="msg" id="c-msg" role="alert"></p>
+          <button class="btn btn-red" type="submit">Publish certificate</button>
+        </form>
+        <ul class="sclist" id="cert-list"></ul>
+      </section>
+      <section class="panel sc-panel client-panel">
+        <h2>Previous clients</h2>
+        <p class="small">Shown as a "Trusted by" band on the home page, the Certificates page and the quote form. Only list clients who have agreed to be shown.</p>
+        <form id="client-form" novalidate>
+          <label for="k-name">Client name <span class="req">(required)</span></label><input id="k-name" maxlength="80" placeholder="e.g. Metro Markets">
+          <div class="two-in">
+            <div><label for="k-country">Country <span class="opt">(optional)</span></label><input id="k-country" maxlength="60" placeholder="e.g. Egypt"></div>
+            <div><label for="k-url">Website <span class="opt">(optional)</span></label><input id="k-url" maxlength="300" placeholder="example.com" dir="ltr"></div>
+          </div>
+          <label for="k-logo">Logo <span class="opt">(optional; PNG with a transparent background looks best. Without a logo, the name is shown.)</span></label>
+          <label class="drop small-drop" id="k-drop"><input id="k-logo" type="file" accept="image/jpeg,image/png,image/webp"><span>Choose a logo or drop it here</span><img alt="" hidden></label>
+          <p class="msg" id="k-msg" role="alert"></p>
+          <button class="btn btn-red" type="submit">Add client</button>
+        </form>
+        <ul class="sclist" id="client-list"></ul>
+      </section>
+    </div>
+
     <div class="dash-grid two" id="owner-grid" hidden>
       <form id="pw-form" class="panel" novalidate hidden>
         <h2>Your password</h2>
@@ -87,5 +127,5 @@
     </div>
   </section>
 </main>
-<script src="/assets/admin.js?v=b16019e33c"></script>
+<script src="/assets/admin.js?v=6614e5a242"></script>
 </body></html>

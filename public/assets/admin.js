@@ -43,9 +43,10 @@ function showDash(me) {
   $('#pw-form').hidden = !owner;
   $('#owner-grid').hidden = !owner;
   $('#list-panel').hidden = !owner;
+  $('#showcase-grid').hidden = !owner;
   $('#prod-grid').classList.add('solo');
   loadQuotes();
-  if (owner) { loadTeam().then(loadList); }
+  if (owner) { loadTeam().then(loadList); loadCerts(); loadClients(); }
 }
 
 $('#login-form').addEventListener('submit', async (ev) => {
@@ -251,6 +252,123 @@ $('#team-form').addEventListener('submit', async (ev) => {
     $('#t-user').value = ''; $('#t-pass').value = '';
     loadTeam();
   } catch (e) { say(msg, e.message); }
+});
+
+// ---- shared: pick an image, resize it in the browser
+function pickImage(file, { max = 1400, keepPng = false, quality = 0.86 } = {}) {
+  return new Promise((resolve, reject) => {
+    if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) return reject(new Error('Choose a JPG, PNG or WebP image.'));
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      const g = c.getContext('2d');
+      const png = keepPng && file.type !== 'image/jpeg';
+      if (!png) { g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); }
+      g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve(png ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', quality));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('That image could not be opened.')); };
+    img.src = url;
+  });
+}
+function dropZone(zoneSel, opts, msgSel) {
+  const zone = $(zoneSel), input = zone.querySelector('input'), prev = zone.querySelector('img'), text = zone.querySelector('span');
+  const state = { data: null };
+  const take = async (f) => {
+    try { state.data = await pickImage(f, opts); prev.src = state.data; prev.hidden = false; text.hidden = true; say($(msgSel), ''); }
+    catch (e) { state.data = null; say($(msgSel), e.message); }
+  };
+  input.addEventListener('change', () => take(input.files[0]));
+  ['dragenter', 'dragover'].forEach((t) => zone.addEventListener(t, (e) => { e.preventDefault(); zone.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((t) => zone.addEventListener(t, () => zone.classList.remove('over')));
+  zone.addEventListener('drop', (e) => { e.preventDefault(); take(e.dataTransfer.files[0]); });
+  state.clear = () => { state.data = null; input.value = ''; prev.hidden = true; text.hidden = false; };
+  return state;
+}
+const tapTwice = (btn, label, again) => {
+  if (btn.classList.contains('sure')) return true;
+  btn.classList.add('sure'); btn.textContent = again;
+  setTimeout(() => { btn.classList.remove('sure'); btn.textContent = label; }, 4000);
+  return false;
+};
+
+// ---- certificates
+const certImg = dropZone('#c-drop', { max: 2000, quality: 0.88 }, '#c-msg');
+let certs = [];
+async function loadCerts() {
+  try { certs = (await api('/api/admin/certs')).items || []; } catch { certs = []; }
+  const today = new Date().toISOString().slice(0, 10);
+  $('#cert-list').innerHTML = certs.length ? certs.slice().sort((a, b) => b.created - a.created).map((c) => {
+    const expired = c.valid_until && c.valid_until < today;
+    const st = c.visible === false ? ['hidden', 'Hidden'] : expired ? ['expired', 'Expired'] : ['live', 'On the website'];
+    return `<li data-id="${esc(c.id)}"><img src="/api/img/${esc(c.id)}" alt="">
+      <div><div class="nm">${esc(c.title_en)}</div>
+      <div class="meta">${c.issuer ? esc(c.issuer) + ' · ' : ''}${c.valid_until ? 'Valid until ' + esc(c.valid_until) : 'No expiry date'}</div>
+      <span class="chip ${st[0]}">${st[1]}</span></div>
+      <div class="act"><button type="button" class="vis">${c.visible === false ? 'Show' : 'Hide'}</button><button type="button" class="del">Delete</button></div></li>`;
+  }).join('') : '<li class="none">No certificates yet.</li>';
+}
+$('#cert-form').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const msg = $('#c-msg');
+  if (!$('#c-title').value.trim()) { say(msg, 'Enter the certificate name in English.'); return; }
+  if (!certImg.data) { say(msg, 'Add a photo or scan of the certificate.'); return; }
+  const btn = ev.target.querySelector('button[type=submit]'); btn.disabled = true; say(msg, 'Uploading…', true);
+  try {
+    await api('/api/admin/certs', { method: 'POST', body: {
+      title_en: $('#c-title').value, title_it: $('#c-title-it').value, title_ar: $('#c-title-ar').value,
+      issuer: $('#c-issuer').value, number: $('#c-number').value, valid_until: $('#c-valid').value, image: certImg.data,
+    } });
+    ['#c-title', '#c-title-it', '#c-title-ar', '#c-issuer', '#c-number', '#c-valid'].forEach((s) => ($(s).value = ''));
+    certImg.clear(); say(msg, 'Published. It is now on the Certificates page.', true); loadCerts();
+  } catch (e) { say(msg, e.message); }
+  btn.disabled = false;
+});
+$('#cert-list').addEventListener('click', async (e) => {
+  const li = e.target.closest('li[data-id]'); if (!li) return;
+  const c = certs.find((x) => x.id === li.dataset.id);
+  try {
+    if (e.target.classList.contains('vis')) { await api('/api/admin/certs/' + c.id, { method: 'PATCH', body: { visible: c.visible === false } }); loadCerts(); }
+    if (e.target.classList.contains('del') && tapTwice(e.target, 'Delete', 'Tap again to delete')) { await api('/api/admin/certs/' + c.id, { method: 'DELETE' }); loadCerts(); }
+  } catch (err) { say($('#c-msg'), err.message); }
+});
+
+// ---- previous clients
+const logoImg = dropZone('#k-drop', { max: 600, keepPng: true }, '#k-msg');
+let clients = [];
+async function loadClients() {
+  try { clients = (await api('/api/admin/clients')).items || []; } catch { clients = []; }
+  $('#client-list').innerHTML = clients.length ? clients.map((c, i) => `<li data-id="${esc(c.id)}">
+      ${c.logo ? `<img class="lg" src="/api/img/${esc(c.id)}" alt="">` : `<span class="lg wm">${esc(c.name)}</span>`}
+      <div><div class="nm">${esc(c.name)}</div><div class="meta">${[c.country, c.url].filter(Boolean).map(esc).join(' · ') || '&nbsp;'}</div>
+      <span class="chip ${c.visible === false ? 'hidden' : 'live'}">${c.visible === false ? 'Hidden' : 'On the website'}</span></div>
+      <div class="act"><button type="button" class="up" aria-label="Move up" ${i === 0 ? 'disabled' : ''}>↑</button><button type="button" class="down" aria-label="Move down" ${i === clients.length - 1 ? 'disabled' : ''}>↓</button><button type="button" class="vis">${c.visible === false ? 'Show' : 'Hide'}</button><button type="button" class="del">Delete</button></div></li>`).join('')
+    : '<li class="none">No clients yet. The "Trusted by" band stays hidden until you add one.</li>';
+}
+$('#client-form').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const msg = $('#k-msg');
+  if (!$('#k-name').value.trim()) { say(msg, 'Enter the client name.'); return; }
+  const btn = ev.target.querySelector('button[type=submit]'); btn.disabled = true; say(msg, 'Saving…', true);
+  try {
+    await api('/api/admin/clients', { method: 'POST', body: { name: $('#k-name').value, country: $('#k-country').value, url: $('#k-url').value, logo: logoImg.data } });
+    ['#k-name', '#k-country', '#k-url'].forEach((s) => ($(s).value = ''));
+    logoImg.clear(); say(msg, 'Added. It now shows in the "Trusted by" band.', true); loadClients();
+  } catch (e) { say(msg, e.message); }
+  btn.disabled = false;
+});
+$('#client-list').addEventListener('click', async (e) => {
+  const li = e.target.closest('li[data-id]'); if (!li) return;
+  const c = clients.find((x) => x.id === li.dataset.id);
+  try {
+    if (e.target.classList.contains('up') || e.target.classList.contains('down')) { await api('/api/admin/clients/' + c.id, { method: 'PATCH', body: { move: e.target.classList.contains('up') ? 'up' : 'down' } }); loadClients(); }
+    if (e.target.classList.contains('vis')) { await api('/api/admin/clients/' + c.id, { method: 'PATCH', body: { visible: c.visible === false } }); loadClients(); }
+    if (e.target.classList.contains('del') && tapTwice(e.target, 'Delete', 'Tap again to delete')) { await api('/api/admin/clients/' + c.id, { method: 'DELETE' }); loadClients(); }
+  } catch (err) { say($('#k-msg'), err.message); }
 });
 
 boot();

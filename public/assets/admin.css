@@ -109,3 +109,29 @@ input:focus-visible,button:focus-visible,.drop:focus-within{outline:3px solid va
 .role.admin{background:#111!important;color:#fff!important}
 .role.owner{background:var(--red)!important;color:#fff!important}
 .role.moderator{background:var(--green)!important;color:#fff!important}
+
+/* certificates and clients panels */
+.sc-panel form{margin-bottom:16px}
+.cert-panel{border-top-color:var(--green)}
+.client-panel{border-top-color:var(--red)}
+.two-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+input[type=date]{width:100%;font:inherit;font-size:16px;padding:11px 14px;border:2px solid #e6dccd;border-radius:12px;background:#fffdf9;min-height:46px}
+.small-drop{min-height:110px}
+.sclist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.sclist li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px 12px;align-items:start;border:1px solid #efe6d9;border-radius:14px;padding:10px;background:#fff}
+.sclist li img{width:64px;height:80px;object-fit:cover;border-radius:8px;background:#f3ecdf}
+.sclist li .lg{width:64px;height:48px;object-fit:contain;background:#fff;border:1px solid #efe6d9;border-radius:8px;padding:4px}
+.sclist li .lg.wm{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;text-align:center;line-height:1.1;color:var(--muted);overflow:hidden}
+.sclist .nm{font-weight:800}
+.sclist .meta{font-size:13px;color:var(--muted)}
+.sclist .chip{display:inline-block;margin-top:4px;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px}
+.chip.live{background:#e3f1e4;color:var(--green)}
+.chip.hidden{background:#eee;color:#555}
+.chip.expired{background:#fde3e1;color:var(--pom)}
+.sclist .act{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+.sclist .act button{font:inherit;font-size:13px;font-weight:700;border:2px solid #e6dccd;background:#fff;border-radius:10px;padding:6px 12px;min-height:38px;cursor:pointer}
+.sclist .act button:disabled{opacity:.4;cursor:default}
+.sclist .act .del{border-color:#f1c5c2;color:var(--pom)}
+.sclist .act .del.sure{background:var(--pom);color:#fff;border-color:var(--pom)}
+.sclist .none{display:block;color:var(--muted);border-style:dashed}
+@media (max-width:600px){.two-in{grid-template-columns:1fr}}
