@@ -26,6 +26,7 @@ S = {
  'foot.hours': ('Hours', 'Orari', 'مواعيد العمل'),
  'foot.days': ('Sat–Thu, 8:00 AM – 4:00 PM', 'Sab–Gio, 8:00 – 16:00', 'السبت – الخميس، من 8:00 صباحًا إلى 4:00 مساءً'),
  'foot.copy': ('© {year} TEBA. All rights reserved.', '© {year} TEBA. Tutti i diritti riservati.', '© {year} طيبة. جميع الحقوق محفوظة.'),
+ 'foot.by': ('Website by', 'Sito web di', 'تصميم الموقع'),
  'foot.owner': ('Owner login', 'Accesso titolare', 'دخول المالك'),
  # home
  'home.title': ('TEBA | Frozen Fruits, Vegetables & Fruit Pulp Supplier in Egypt', 'TEBA | Frutta, verdura e polpa surgelate dall\'Egitto', 'طيبة | خضار وفواكه ولب فواكه مجمد في مصر'),

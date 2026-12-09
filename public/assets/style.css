@@ -87,7 +87,8 @@ a{color:inherit}
 .site-footer h4,.site-footer .h4{margin:0 0 8px;font-size:16px;font-weight:800}
 .site-footer address{font-style:normal;margin:0 0 8px}
 .site-footer p{margin:0;font-size:15px;line-height:1.7}
-.copy{background:#211b19;color:#bfb4ad;text-align:center;font-size:13px;padding:14px}
+.copy{background:#211b19;color:#bfb4ad;text-align:center;font-size:13px;padding:14px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px}
+.copy .by a{color:#F7D730;font-weight:700;text-decoration:none}.copy .by a:hover{text-decoration:underline}
 
 /* motion */
 .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}

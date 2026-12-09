@@ -95,7 +95,7 @@ def footer():
 <div>{X('h2', 'foot.visit', ' class="h4"')}<address>{T('foot.address')}</address><p><a href="{MAP}" target="_blank" rel="noopener">{T('foot.map')}</a></p></div>
 <div>{X('h2', 'foot.contact', ' class="h4"')}<p><a href="tel:+201032217921"><bdo dir="ltr">+20 103 221 7921</bdo></a><br><a href="mailto:info@tebafoods.com"><bdo dir="ltr">info@tebafoods.com</bdo></a><br><a href="https://wa.me/201032217921" target="_blank" rel="noopener">{T('foot.wa')}</a> · <a href="https://www.facebook.com/profile.php?id=61596785476990" target="_blank" rel="noopener">{T('foot.fb')}</a></p></div>
 <div>{X('h2', 'foot.hours', ' class="h4"')}{X('p', 'foot.days')}</div></footer>
-<div class="copy"><span>{T('foot.copy').replace('{year}', '<span class="yr">' + str(datetime.date.today().year) + '</span>')}</span></div>
+<div class="copy"><span>{T('foot.copy').replace('{year}', '<span class="yr">' + str(datetime.date.today().year) + '</span>')}</span><span class="by">{T('foot.by')} <a href="https://theviralzonestudio.com" target="_blank" rel="noopener">TheViralZone</a></span></div>
 <div class="chatfab" id="chatfab">
 <div class="chatpanel" id="chatpanel" hidden role="dialog" aria-labelledby="chat-t"><p class="ct" id="chat-t">{T('chat.title')}</p>
 <a class="ch ms" href="https://m.me/61596785476990" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.4 2 2 6.1 2 11.4c0 2.9 1.4 5.4 3.6 7.1V22l3.3-1.8c1 .3 2 .4 3.1.4 5.6 0 10-4.1 10-9.4S17.6 2 12 2Zm1 12.6-2.5-2.7-5 2.7 5.5-5.8 2.6 2.7 4.9-2.7-5.5 5.8Z"/></svg>{T('chat.messenger')}</a>
