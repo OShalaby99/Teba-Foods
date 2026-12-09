@@ -455,3 +455,17 @@ html[dir=ltr] .pc-body .alt{text-align:left}html[dir=rtl] .pc-body .alt{text-ali
   .sdot,.badge.float,.ticker .track{animation:none}
   .rimg,.rimg img,.pcard,.pc-img img,.titem,.val{transition:none}
 }
+
+/* About: IQF block */
+.iqf{padding-top:20px;padding-bottom:40px}
+.iqf-in{display:grid;grid-template-columns:auto minmax(0,1fr);gap:36px;align-items:center;background:var(--ice-l);border:1px solid #cfe7f3;border-radius:30px;padding:36px 40px}
+.iqf-ico{position:relative;width:150px;height:150px;border-radius:50%;background:#fff;color:var(--ice);display:flex;align-items:center;justify-content:center;box-shadow:0 14px 34px rgba(58,155,199,.25)}
+.iqf-ico svg{position:absolute;inset:14px;width:calc(100% - 28px);height:calc(100% - 28px);opacity:.35;animation:spin 40s linear infinite}
+.iqf-ico span{position:relative;font-weight:800;font-size:34px;letter-spacing:.04em;color:#1f6f94}
+.iqf .eyebrow{color:var(--ice)}
+.iqf h2{margin:4px 0 10px;font-size:clamp(28px,3.4vw,42px)}
+.iqf p{margin:0;font-size:18px;line-height:1.65}
+.iqf-list{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.iqf-list li{background:#fff;border:1px solid #cfe7f3;border-radius:999px;padding:8px 16px;font-weight:700}
+@media (max-width:700px){.iqf-in{grid-template-columns:1fr;padding:26px;justify-items:start}.iqf-ico{width:110px;height:110px}.iqf-ico span{font-size:26px}}
+@media (prefers-reduced-motion:reduce){.iqf-ico svg{animation:none}}

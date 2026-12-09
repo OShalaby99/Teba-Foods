@@ -277,6 +277,9 @@ def build_about():
 <section class="section story2"><div class="simg reveal"><div class="frame"><img src="/assets/img/facility.jpg" alt="{esc(plain(T('story.h2')))} – TEBA" loading="lazy" decoding="async"><span class="sheen" aria-hidden="true"></span></div>
 <p class="badge float"><span class="serif"><span data-count="20">20</span>+</span><span>{T('ab.badge')}</span></p></div>
 <div class="reveal" data-d="150">{X('p', 'story.p1', ' class="lead"')}{X('p', 'story.p2')}{X('p', 'home.h1', ' class="tag serif"')}</div></section>
+<section class="section iqf"><div class="iqf-in reveal"><div class="iqf-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">{FLAKE}</svg><span>IQF</span></div>
+<div>{X('p', 'iqf.eyebrow', ' class="eyebrow"')}{X('h2', 'iqf.h2', ' class="serif"')}{X('p', 'iqf.p1')}
+<ul class="iqf-list"><li>{T('iqf.b1')}</li><li>{T('iqf.b2')}</li><li>{T('iqf.b3')}</li></ul></div></div></section>
 <section class="stats">{stats_html}<svg class="bigflake" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width=".8" stroke-linecap="round">{FLAKE}</svg></section>
 <section class="section values"><div class="reveal">{X('p', 'why.eyebrow', ' class="eyebrow" style="color:var(--red)"')}{X('h2', 'why.h2', ' class="serif"')}{X('p', 'why.p', ' class="lead"')}</div><div class="vgrid">{vals_html}</div></section>
 {clients_band()}
