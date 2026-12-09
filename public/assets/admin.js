@@ -45,6 +45,7 @@ function showDash(me) {
   $('#list-panel').hidden = !owner;
   $('#showcase-grid').hidden = !owner;
   $('#prod-grid').classList.add('solo');
+  $('#views').hidden = !owner;
   loadQuotes();
   if (owner) { loadTeam().then(loadList); loadCerts(); loadClients(); }
 }
@@ -298,6 +299,7 @@ const tapTwice = (btn, label, again) => {
 
 // ---- certificates
 const certImg = dropZone('#c-drop', { max: 2000, quality: 0.88 }, '#c-msg');
+const certLogo = dropZone('#c-logo-drop', { max: 600, keepPng: true }, '#c-msg');
 let certs = [];
 async function loadCerts() {
   try { certs = (await api('/api/admin/certs')).items || []; } catch { certs = []; }
@@ -305,11 +307,12 @@ async function loadCerts() {
   $('#cert-list').innerHTML = certs.length ? certs.slice().sort((a, b) => b.created - a.created).map((c) => {
     const expired = c.valid_until && c.valid_until < today;
     const st = c.visible === false ? ['hidden', 'Hidden'] : expired ? ['expired', 'Expired'] : ['live', 'On the website'];
-    return `<li data-id="${esc(c.id)}"><img src="/api/img/${esc(c.id)}" alt="">
+    const pic = c.logo ? `<img class="lg" src="/api/img/${esc(c.id)}-logo?v=${esc(c.logo)}" alt="">` : `<img src="/api/img/${esc(c.id)}" alt="">`;
+    return `<li data-id="${esc(c.id)}">${pic}
       <div><div class="nm">${esc(c.title_en)}</div>
       <div class="meta">${c.issuer ? esc(c.issuer) + ' · ' : ''}${c.valid_until ? 'Valid until ' + esc(c.valid_until) : 'No expiry date'}</div>
       <span class="chip ${st[0]}">${st[1]}</span></div>
-      <div class="act"><button type="button" class="vis">${c.visible === false ? 'Show' : 'Hide'}</button><button type="button" class="del">Delete</button></div></li>`;
+      <div class="act"><label class="lbtn">${c.logo ? 'Change logo' : 'Add logo'}<input type="file" class="logo-in vh" accept="image/jpeg,image/png,image/webp"></label><button type="button" class="vis">${c.visible === false ? 'Show' : 'Hide'}</button><button type="button" class="del">Delete</button></div></li>`;
   }).join('') : '<li class="none">No certificates yet.</li>';
 }
 $('#cert-form').addEventListener('submit', async (ev) => {
@@ -321,12 +324,22 @@ $('#cert-form').addEventListener('submit', async (ev) => {
   try {
     await api('/api/admin/certs', { method: 'POST', body: {
       title_en: $('#c-title').value, title_it: $('#c-title-it').value, title_ar: $('#c-title-ar').value,
-      issuer: $('#c-issuer').value, number: $('#c-number').value, valid_until: $('#c-valid').value, image: certImg.data,
+      issuer: $('#c-issuer').value, number: $('#c-number').value, valid_until: $('#c-valid').value, image: certImg.data, logo: certLogo.data,
     } });
     ['#c-title', '#c-title-it', '#c-title-ar', '#c-issuer', '#c-number', '#c-valid'].forEach((s) => ($(s).value = ''));
-    certImg.clear(); say(msg, 'Published. It is now on the Certificates page.', true); loadCerts();
+    certImg.clear(); certLogo.clear(); say(msg, 'Published. It is now on the Certificates page.', true); loadCerts();
   } catch (e) { say(msg, e.message); }
   btn.disabled = false;
+});
+$('#cert-list').addEventListener('change', async (e) => {
+  if (!e.target.classList.contains('logo-in')) return;
+  const li = e.target.closest('li[data-id]');
+  try {
+    say($('#c-msg'), 'Uploading logo…', true);
+    const logo = await pickImage(e.target.files[0], { max: 600, keepPng: true });
+    await api('/api/admin/certs/' + li.dataset.id, { method: 'PATCH', body: { logo } });
+    say($('#c-msg'), 'Logo saved. It now shows on the home page.', true); loadCerts();
+  } catch (err) { say($('#c-msg'), err.message); }
 });
 $('#cert-list').addEventListener('click', async (e) => {
   const li = e.target.closest('li[data-id]'); if (!li) return;
@@ -369,6 +382,83 @@ $('#client-list').addEventListener('click', async (e) => {
     if (e.target.classList.contains('vis')) { await api('/api/admin/clients/' + c.id, { method: 'PATCH', body: { visible: c.visible === false } }); loadClients(); }
     if (e.target.classList.contains('del') && tapTwice(e.target, 'Delete', 'Tap again to delete')) { await api('/api/admin/clients/' + c.id, { method: 'DELETE' }); loadClients(); }
   } catch (err) { say($('#k-msg'), err.message); }
+});
+
+// ---- Back Office pages: Dashboard / Product details
+document.querySelectorAll('.vbtn').forEach((b) => b.addEventListener('click', () => showView(b.dataset.view)));
+function showView(v) {
+  document.querySelectorAll('.vbtn').forEach((b) => { const on = b.dataset.view === v; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  $('#main-view').hidden = v !== 'main';
+  $('#details-view').hidden = v !== 'details';
+  if (v === 'details') loadDetails();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ---- product details editor (cuts, packaging, season)
+let dItems = [], dSel = null, dPrep = [], dPack = [];
+const CATNAME = { fruits: 'Fruits', vegetables: 'Vegetables', pulp: 'Frozen Pulp' };
+async function loadDetails() {
+  try { dItems = (await api('/api/admin/products')).items || []; } catch (e) { $('#dl-list').innerHTML = `<p class="msg">${esc(e.message)}</p>`; return; }
+  $('#dl-list').innerHTML = ['fruits', 'vegetables', 'pulp'].map((c) => {
+    const rows = dItems.filter((p) => p.cat === c);
+    if (!rows.length) return '';
+    return `<h3><span class="tag ${c}">${CATNAME[c]}</span></h3><ul class="dl-items">${rows.map((p) => {
+      const filled = (p.prep && p.prep.length) || (p.pack && p.pack.length) || p.season;
+      return `<li><button type="button" data-id="${esc(p.id)}" class="${dSel === p.id ? 'on' : ''}"><img src="${esc(p.img || '/api/img/' + p.id)}" alt=""><span>${esc(p.name_en)}</span><i class="${filled ? 'ok' : ''}">${filled ? 'Filled in' : 'Empty'}</i></button></li>`;
+    }).join('')}</ul>`;
+  }).join('');
+  if (dSel) pick(dSel, true);
+}
+$('#dl-list').addEventListener('click', (e) => { const b = e.target.closest('button[data-id]'); if (b) pick(b.dataset.id); });
+function pick(id, keep) {
+  const p = dItems.find((x) => x.id === id); if (!p) return;
+  dSel = id;
+  document.querySelectorAll('#dl-list button').forEach((b) => b.classList.toggle('on', b.dataset.id === id));
+  if (!keep) { dPrep = (p.prep || []).slice(); dPack = (p.pack || []).slice(); $('#dl-season').value = p.season || ''; $('#dl-packall').checked = false; say($('#dl-msg'), ''); }
+  $('#dl-none').hidden = true; $('#dl-body').hidden = false;
+  $('#dl-img').src = p.img || '/api/img/' + p.id;
+  $('#dl-name').textContent = p.name_en;
+  $('#dl-view').href = '/products/';
+  drawPrep(); drawPack();
+  if (!keep && window.innerWidth < 900) $('#dl-form').scrollIntoView({ behavior: 'smooth' });
+}
+function drawPrep() {
+  $('#dl-prep').innerHTML = dPrep.length ? dPrep.map((c, i) => `<li><span>${esc(c)}</span>
+    <button type="button" data-i="${i}" class="mv l" aria-label="Move ${esc(c)} earlier" ${i === 0 ? 'disabled' : ''}>←</button><button type="button" data-i="${i}" class="mv r" aria-label="Move ${esc(c)} later" ${i === dPrep.length - 1 ? 'disabled' : ''}>→</button><button type="button" data-i="${i}" class="rm" aria-label="Remove ${esc(c)}">×</button></li>`).join('')
+    : '<li class="none">No cuts yet. Add the first one below.</li>';
+}
+function drawPack() {
+  $('#dl-pack').innerHTML = dPack.length ? dPack.map((c, i) => `<li><input value="${esc(c)}" data-i="${i}" maxlength="90" aria-label="Packing option ${i + 1}"><button type="button" data-i="${i}" class="rm" aria-label="Remove this option">×</button></li>`).join('')
+    : '<li class="none">No packing options yet.</li>';
+}
+const addPrep = () => { const v = $('#dl-prep-in').value.trim(); if (!v) return; v.split(',').map((x) => x.trim()).filter(Boolean).forEach((x) => { if (dPrep.length < 12) dPrep.push(x); }); $('#dl-prep-in').value = ''; drawPrep(); $('#dl-prep-in').focus(); };
+const addPack = () => { const v = $('#dl-pack-in').value.trim(); if (!v || dPack.length >= 8) return; dPack.push(v); $('#dl-pack-in').value = ''; drawPack(); $('#dl-pack-in').focus(); };
+$('#dl-prep-add').addEventListener('click', addPrep);
+$('#dl-pack-add').addEventListener('click', addPack);
+$('#dl-prep-in').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addPrep(); } });
+$('#dl-pack-in').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addPack(); } });
+$('#dl-prep').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return; const i = Number(b.dataset.i);
+  if (b.classList.contains('rm')) dPrep.splice(i, 1);
+  if (b.classList.contains('l') && i > 0) [dPrep[i - 1], dPrep[i]] = [dPrep[i], dPrep[i - 1]];
+  if (b.classList.contains('r') && i < dPrep.length - 1) [dPrep[i + 1], dPrep[i]] = [dPrep[i], dPrep[i + 1]];
+  drawPrep();
+});
+$('#dl-pack').addEventListener('input', (e) => { if (e.target.dataset.i !== undefined) dPack[Number(e.target.dataset.i)] = e.target.value; });
+$('#dl-pack').addEventListener('click', (e) => { const b = e.target.closest('button.rm'); if (b) { dPack.splice(Number(b.dataset.i), 1); drawPack(); } });
+$('#dl-form').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  if (!dSel) return;
+  const msg = $('#dl-msg'), btn = $('#dl-save');
+  btn.disabled = true; say(msg, 'Saving…', true);
+  try {
+    const all = $('#dl-packall').checked;
+    await api('/api/admin/products/' + encodeURIComponent(dSel), { method: 'PATCH', body: {
+      prep: dPrep, pack: dPack.map((x) => x.trim()).filter(Boolean), season: $('#dl-season').value, packAll: all } });
+    say(msg, all ? 'Saved. The packaging is now the same on every product.' : 'Saved. The Products page shows the new details now.', true);
+    await loadDetails();
+  } catch (e) { say(msg, e.message); }
+  btn.disabled = false;
 });
 
 boot();

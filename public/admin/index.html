@@ -4,7 +4,7 @@
 <link rel="icon" href="/assets/img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Playfair+Display:wght@900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=e976b11280"><link rel="stylesheet" href="/assets/admin.css?v=db8381ecef"></head><body>
+<link rel="stylesheet" href="/assets/style.css?v=620793aa2d"><link rel="stylesheet" href="/assets/admin.css?v=d101826689"></head><body>
 <header class="site-header"><div class="brand"><a href="/"><img src="/assets/img/teba-logo.png" alt="TEBA logo"></a><nav class="nav"><a href="/">View website</a></nav></div>
 <button class="btn btn-sm signout" id="logout" hidden>Sign out</button></header>
 
@@ -25,6 +25,45 @@
   <!-- Dashboard -->
   <section id="dash-view" hidden>
     <div class="dash-head"><h1 class="serif" id="dash-title">Dashboard</h1><p>Signed in as <strong id="who"></strong> <span class="role" id="role"></span></p></div>
+    <nav class="views" id="views" aria-label="Back Office pages" hidden>
+      <button type="button" class="vbtn on" data-view="main" aria-current="page">Dashboard</button>
+      <button type="button" class="vbtn" data-view="details">Product details</button>
+    </nav>
+
+    <section id="details-view" class="details" hidden>
+      <div class="panel dl-pick">
+        <h2>Products</h2>
+        <p class="small">Choose a product to edit what its card shows on the Products page.</p>
+        <div id="dl-list"></div>
+      </div>
+      <form class="panel dl-edit" id="dl-form" novalidate>
+        <p class="empty" id="dl-none">Choose a product on the left.</p>
+        <div id="dl-body" hidden>
+          <div class="dl-head"><img id="dl-img" alt=""><div><h2 id="dl-name"></h2><a id="dl-view" target="_blank" rel="noopener">View on the website</a></div></div>
+
+          <fieldset class="dl-sec"><legend>Can be prepared as <span class="opt">(cuts, shown in this order)</span></legend>
+            <ul class="chipedit" id="dl-prep"></ul>
+            <div class="addrow"><input id="dl-prep-in" maxlength="40" placeholder="e.g. Whole, Sliced, Diced" aria-label="New cut"><button type="button" class="btn btn-sm btn-yellow" id="dl-prep-add">Add cut</button></div>
+          </fieldset>
+
+          <fieldset class="dl-sec"><legend>Can be packaged as <span class="opt">(one option per line)</span></legend>
+            <ul class="lineedit" id="dl-pack"></ul>
+            <div class="addrow"><input id="dl-pack-in" maxlength="90" placeholder="e.g. Bulk: 1 × 10 kg bag per carton" aria-label="New packing option"><button type="button" class="btn btn-sm btn-yellow" id="dl-pack-add">Add option</button></div>
+            <label class="check"><input type="checkbox" id="dl-packall"> Use this packaging for every product</label>
+          </fieldset>
+
+          <fieldset class="dl-sec"><legend>Season</legend>
+            <input id="dl-season" maxlength="60" placeholder="e.g. January to June, or Year-round" aria-label="Season">
+          </fieldset>
+
+          <p class="small">Sections left empty are not shown on the website.</p>
+          <p class="msg" id="dl-msg" role="alert"></p>
+          <button class="btn btn-red" type="submit" id="dl-save">Save changes</button>
+        </div>
+      </form>
+    </section>
+
+    <div id="main-view">
 
     <section class="panel quotes-panel">
       <div class="qp-head"><h2>Quote requests <span class="count" id="q-count"></span></h2><p class="small">Every request from the website's quote form is also emailed to info@tebafoods.com.</p></div>
@@ -79,7 +118,9 @@
             <div><label for="c-number">Certificate number <span class="opt">(optional)</span></label><input id="c-number" maxlength="80"></div>
           </div>
           <label for="c-valid">Valid until <span class="opt">(optional)</span></label><input id="c-valid" type="date">
-          <label for="c-photo">Photo or scan of the certificate</label>
+          <label for="c-logo">Certificate logo <span class="opt">(shown on the home page, e.g. the ISO or HACCP mark; PNG with a transparent background looks best)</span></label>
+          <label class="drop small-drop" id="c-logo-drop"><input id="c-logo" type="file" accept="image/jpeg,image/png,image/webp"><span>Choose the logo or drop it here</span><img alt="" hidden></label>
+          <label for="c-photo">Photo or scan of the full certificate <span class="opt">(opens when visitors click the logo)</span></label>
           <label class="drop" id="c-drop"><input id="c-photo" type="file" accept="image/jpeg,image/png,image/webp"><span>Choose a photo or drop it here</span><img alt="" hidden></label>
           <p class="msg" id="c-msg" role="alert"></p>
           <button class="btn btn-red" type="submit">Publish certificate</button>
@@ -125,7 +166,8 @@
         </form>
       </section>
     </div>
+    </div>
   </section>
 </main>
-<script src="/assets/admin.js?v=6614e5a242"></script>
+<script src="/assets/admin.js?v=03f1a20dc8"></script>
 </body></html>

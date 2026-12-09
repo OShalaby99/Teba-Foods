@@ -32,8 +32,8 @@ def esc(s): return html.escape(s, quote=True)
 def plain(s): return html.unescape(s.replace('<br>', ' '))
 
 
-NAV = [('/', 'nav.home', 'home'), ('/fruits/', 'nav.fruits', 'fruits'), ('/vegetables/', 'nav.vegetables', 'vegetables'),
-       ('/frozen-pulp/', 'nav.pulp', 'pulp'), ('/certificates/', 'nav.certs', 'certs'), ('/#about', 'nav.about', 'about')]
+NAV = [('/', 'nav.home', 'home'), ('/products/', 'nav.products', 'products'), ('/about/', 'nav.about', 'about'),
+       ('/certificates/', 'nav.certs', 'certs'), ('/#faq', 'nav.faq', 'faq')]
 
 BUSINESS = {
     '@context': 'https://schema.org',
@@ -140,74 +140,154 @@ PAGES = [  # path, active, prefix, prev, next, products, cat, band, cols, ratio,
 ]
 
 
+def snow(n=22):
+    """Falling frost over the red sections (pure CSS, hidden for reduced motion)."""
+    flakes = ''.join(f'<i style="--x:{(i * 37) % 100}%;--s:{3 + (i % 4) * 1.5}px;--t:{7 + (i % 6) * 1.6:.1f}s;--d:-{i * 0.9:.1f}s"></i>' for i in range(n))
+    return f'<div class="snow" aria-hidden="true">{flakes}</div>'
+
+
+FLAKE = '<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M12 5 9.5 2.5M12 5l2.5-2.5M12 19l-2.5 2.5M12 19l2.5 2.5"/>'
+ICONS = {
+    'star': '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5l2.94 5.96 6.56.95-4.75 4.63 1.12 6.54L12 17.5l-5.87 3.08 1.12-6.54L2.5 9.41l6.56-.95z"/></svg>',
+    'tick': '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    'ice': '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">' + FLAKE + '</svg>',
+    'hand': '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></svg>',
+}
+STEP_ICONS = ['<path d="M12 22V12M12 12C12 7 8 4 3 4c0 5 4 8 9 8zm0 0c0-5 4-8 9-8 0 5-4 8-9 8z"/>', '<path d="M3 6h18M6 12h12M10 18h4"/>', FLAKE,
+              '<path d="M5 3h14v18H5zM5 10h14M9 6v1M9 13v3"/>', '<path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/>']
+
+
+def all_products():
+    """Original catalogue products, in page order: (path, cat, band, file, key)."""
+    return [(pg[0], pg[6], pg[7], f, k) for pg in PAGES for f, k in pg[5]]
+
+
+def range_tile(img, tk, sk, href, d):
+    return (f'<a class="rtile reveal" data-d="{d}" href="{href}"><span class="rimg"><img src="/assets/img/{img}" alt="" loading="lazy" decoding="async"><span class="rice" aria-hidden="true"></span></span>'
+            f'<span class="rname serif">{T(tk)}</span><span class="rsub">{T(sk)}</span><span class="rgo">{T("range.browse")} <span class="arr" aria-hidden="true">→</span></span></a>')
+
+
+def faq_ld():
+    return {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
+        {'@type': 'Question', 'name': plain(T(f'faq.q{i}')), 'acceptedAnswer': {'@type': 'Answer', 'text': plain(T(f'faq.a{i}'))}} for i in range(1, 5)]}
+
+
 def build_home():
     site_ld = {'@context': 'https://schema.org', '@type': 'WebSite', '@id': SITE + '/#website', 'name': 'TEBA', 'alternateName': 'طيبة',
                'url': SITE + '/', 'inLanguage': L, 'publisher': {'@id': SITE + '/#business'}}
-    h = head('home.title', 'home.desc', '/', (BUSINESS, site_ld)) + header('home', '/') + f"""
-<main><section class="hero"><div class="reveal">
+    trust = [('star', 'gold', '<strong data-count="20">20</strong><strong>+</strong> ' + T('ab.s1')), ('tick', 'green', T('trust.check')),
+             ('ice', 'ice', T('trust.cold')), ('hand', 'yellow', T('trust.partners'))]
+    trust_html = ''.join(f'<div class="titem reveal" data-d="{i * 110}"><span class="tico {c}">{ICONS[ic]}</span><p>{txt}</p></div>' for i, (ic, c, txt) in enumerate(trust))
+    names = [T(k) for _, _, _, _, k in all_products()]
+    ticker = ''.join(f'<span>{n}<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">{FLAKE}</svg></span>' for n in names * 2)
+    steps = ''.join(f'<li class="reveal" data-d="{i * 120}"><span class="sdot" style="--i:{i}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{STEP_ICONS[i]}</svg></span>'
+                    f'<strong>{T(f"proc.{i + 1}")}</strong><span>{T(f"proc.{i + 1}p")}</span></li>' for i in range(5))
+    faq = ''.join(f'<details class="qa reveal"{" open" if i == 1 else ""}><summary>{T(f"faq.q{i}")}<span class="pm" aria-hidden="true"></span></summary><p>{T(f"faq.a{i}")}</p></details>' for i in range(1, 5))
+    h = head('home.title', 'home.desc', '/', (BUSINESS, site_ld, faq_ld())) + header('home', '/') + f"""
+<main><section class="hero has-snow">{snow()}<div class="reveal">
 {X('p', 'home.eyebrow', ' class="eyebrow"')}
 {X('h1', 'home.h1', ' class="serif"')}
 {X('p', 'home.lead')}
-<div class="btns"><a class="btn btn-yellow" href="#products">{T('home.explore')}</a><a class="btn btn-outline" href="#contact">{T('home.sales')}</a></div>
-</div><div class="hero-img reveal" data-d="150"><img src="/assets/img/teba-banner.jpg" alt="{esc(plain(T('cat.veg')) + ' · ' + plain(T('cat.fruit')) + ' – TEBA')}" fetchpriority="high"></div></section>
+<div class="btns"><a class="btn btn-yellow" href="{P('/products/')}">{T('home.explore')}</a><a class="btn btn-outline" href="{P('/quote/')}">{T('home.sales')}</a></div>
+</div><div class="hero-img reveal" data-d="150"><div class="frame"><img src="/assets/img/teba-banner.jpg" alt="{esc(plain(T('cat.veg')) + ' · ' + plain(T('cat.fruit')) + ' – TEBA')}" fetchpriority="high"><span class="sheen" aria-hidden="true"></span>
+<svg class="frost" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">{FLAKE}</svg></div>
+<p class="badge"><span class="serif"><span data-count="20">20</span>+</span><span>{T('ab.badge')}</span></p></div></section>
 {WAVE}
-<section class="trust"><div class="grid g4">
-<div class="item reveal"><p class="big serif">20+</p>{X('p', 'trust.years')}</div>
-<div class="item reveal" data-d="100"><p class="ico" aria-hidden="true">✅</p>{X('p', 'trust.check')}</div>
-<div class="item reveal" data-d="200"><p class="ico" aria-hidden="true">❄️</p>{X('p', 'trust.cold')}</div>
-<div class="item reveal" data-d="300"><p class="ico" aria-hidden="true">🤝</p>{X('p', 'trust.partners')}</div>
-</div></section>
+<section class="trust2">{trust_html}</section>
 {clients_band()}
-<section class="section" id="products">{X('p', 'home.range', ' class="eyebrow" style="color:var(--green)"')}{X('h2', 'home.cats', ' class="serif reveal"')}
-<div class="grid g3">
-{card('mixed-vegetables.jpg', 'cat.veg', band=G, ratio='4/3', subk='cat.veg.sub', href=P('/vegetables/'))}
-{card('strawberries.jpg', 'cat.fruit', band=R, ratio='4/3', subk='cat.fruit.sub', href=P('/fruits/'), d=120)}
-{card('mango-pulp.jpg', 'cat.pulp', band=Y, ratio='4/3', subk='cat.pulp.sub', href=P('/frozen-pulp/'), d=240)}
+<section class="section range" id="products"><div class="range-head"><div>{X('p', 'range.eyebrow', ' class="eyebrow" style="color:var(--green)"')}{X('h2', 'range.h2', ' class="serif reveal"')}</div>
+<a class="btn btn-dark" href="{P('/products/')}">{T('range.all')} <span class="arr" aria-hidden="true">→</span></a></div>
+<div class="rgrid">
+{range_tile('strawberries.jpg', 'cat.fruit', 'cat.fruit.sub', P('/fruits/'), 0)}
+{range_tile('mixed-vegetables.jpg', 'cat.veg', 'cat.veg.sub', P('/vegetables/'), 100)}
+{range_tile('mango-pulp.jpg', 'cat.pulp', 'cat.pulp.sub', P('/frozen-pulp/'), 200)}
+{range_tile('mango-slices.jpg', 'cat.pl', 'cat.pl.sub', P('/quote/'), 300)}
 </div></section>
-<section class="section story" id="about" style="padding-top:10px">
-<div class="reveal"><img src="/assets/img/facility.jpg" alt="{esc(plain(T('story.h2')))} – TEBA" loading="lazy" decoding="async"></div>
-<div class="reveal" data-d="150">{X('p', 'story.eyebrow', ' class="eyebrow" style="color:var(--red)"')}
-{X('h2', 'story.h2', ' class="serif"')}
-{X('p', 'story.p1')}
-{X('p', 'story.p2')}</div>
-</section>
-<section class="section why"><div class="reveal">{X('p', 'why.eyebrow', ' class="eyebrow"')}
-{X('h2', 'why.h2', ' class="serif" style="margin-bottom:16px"')}
-{X('p', 'why.p', ' style="font-size:18px"')}</div>
-<div class="grid why-grid">
-<div class="box reveal">{X('h3', 'why.b1')}{X('p', 'why.b1p')}</div>
-<div class="box reveal" data-d="100">{X('h3', 'why.b2')}{X('p', 'why.b2p')}</div>
-<div class="box reveal" data-d="200">{X('h3', 'why.b3')}{X('p', 'why.b3p')}</div>
-<div class="box reveal" data-d="300">{X('h3', 'why.b4')}{X('p', 'why.b4p')}</div>
-</div></section>
+<div class="ticker" aria-hidden="true"><div class="track">{ticker}</div></div>
+<section class="section process"><div class="reveal">{X('p', 'why.eyebrow', ' class="eyebrow" style="color:var(--red)"')}{X('h2', 'why.h2', ' class="serif"')}{X('p', 'why.p', ' class="lead"')}</div>
+<div class="chain"><span class="rail" aria-hidden="true"><span class="pulse"></span></span><ol>{steps}</ol></div></section>
 {certs_strip()}
-<section class="section loc" id="location"><div class="reveal">{X('p', 'loc.eyebrow', ' class="eyebrow" style="color:var(--green)"')}{X('h2', 'loc.h2', ' class="serif"')}{X('p', 'loc.p')}
-<div class="btns"><a class="btn btn-red" href="{MAP}" target="_blank" rel="noopener">{T('foot.map')}</a><a class="btn btn-outline-dark" href="tel:+201032217921">{T('loc.call')}</a></div></div>
-<div class="map reveal" data-d="150"><iframe title="{esc(plain(T('loc.h2')))}" src="https://www.google.com/maps?q=30.3874843,31.1928052&amp;z=15&amp;hl={L}&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div></section>
-<section class="section"><div class="cta reveal"><div>{X('h2', 'cta.h2', ' class="serif"')}
-{X('p', 'cta.p')}</div>
-<div class="btns"><a class="btn btn-yellow" href="{P('/quote/')}">{T('cta.quote')}</a><a class="btn btn-white" href="https://wa.me/201032217921" target="_blank" rel="noopener">{T('cta.wa')}</a></div></div></section></main>
+<section class="section faq" id="faq"><div class="reveal">{X('p', 'faq.eyebrow', ' class="eyebrow" style="color:var(--red)"')}{X('h2', 'faq.h2', ' class="serif"')}</div><div class="qas">{faq}</div></section>
+<section class="section" style="padding-top:0"><div class="cta has-snow reveal">{snow(14)}<div>{X('h2', 'cta2.h2', ' class="serif"')}
+{X('p', 'cta2.p')}</div>
+<div class="btns"><a class="btn btn-yellow" href="{P('/quote/')}">{T('cta.quote')}</a><a class="btn btn-outline" href="https://wa.me/201032217921" target="_blank" rel="noopener">{T('cta.wa')}</a></div></div></section></main>
 {SHOWCASE_JS()}""" + footer()
     write(out('/'), h)
 
 
-def build_page(path, active, pre, prev, nxt, prods, cat, band, cols, ratio, note):
+def pcard(path, cat, band, f, k, d):
+    alt_name = S[k][0] if L == 'ar' else S[k][2]
+    alt_lang = 'en' if L == 'ar' else 'ar'
+    words = esc(' '.join(S[k]).lower())
+    pid = 'b-' + k.split('.', 1)[1]
+    return (f'<article class="pcard reveal" data-pid="{pid}" data-cat="{cat}" data-words="{words}" data-d="{d}" style="--band:{band}">'
+            f'<div class="pc-img"><img src="/assets/img/{f}" alt="{esc(plain(T(k)))} – TEBA" loading="lazy" decoding="async"><span class="pc-ice" aria-hidden="true"></span>'
+            f'<p class="status">{T("st.available")}</p></div>'
+            f'<div class="pc-body"><h2>{T(k)}</h2><p class="alt" lang="{alt_lang}" dir="{"rtl" if alt_lang == "ar" else "ltr"}">{alt_name}</p>'
+            f'<a class="btn btn-red pc-quote" href="{P("/quote/")}?product={esc(S[k][0])}">{T("cta.quote")}</a>'
+            f'<div class="pc-specs" hidden></div></div></article>')
+
+
+CAT_PAGES = [  # path, cat (None = all), text prefix
+    ('/products/', None, 'prod'), ('/fruits/', 'fruits', 'fr'), ('/vegetables/', 'vegetables', 'vg'), ('/frozen-pulp/', 'pulp', 'pp')]
+
+
+def build_catalogue(path, cat, pre):
+    title_k = pre + '.h1'
     crumbs = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
-        {'@type': 'ListItem', 'position': 1, 'name': plain(T('nav.home')), 'item': SITE + P('/')},
-        {'@type': 'ListItem', 'position': 2, 'name': plain(T(pre + '.h1')), 'item': SITE + P(path)}]}
-    items = {'@context': 'https://schema.org', '@type': 'ItemList', 'name': plain(T(pre + '.h1')), 'itemListElement': [
-        {'@type': 'ListItem', 'position': i + 1, 'item': {'@type': 'Product', 'name': plain(T(k)), 'image': SITE + '/assets/img/' + f,
-                                                           'brand': {'@type': 'Brand', 'name': 'TEBA'}, 'countryOfOrigin': 'EG'}}
-        for i, (f, k) in enumerate(prods)]}
-    cards = ''.join(card(f, k, True, band, ratio, d=i * 80, heading='h2', pid='b-' + k.split('.', 1)[1]) for i, (f, k) in enumerate(prods))
-    pager = (f'<a class="btn btn-outline btn-sm" href="{P(prev[0])}"><span class="arr" aria-hidden="true">←</span> {T(prev[1])}</a>'
-             f'<a class="btn btn-yellow btn-sm" href="{P(nxt[0])}">{T(nxt[1])} <span class="arr" aria-hidden="true">→</span></a>')
-    s = head(pre + '.title', pre + '.desc', path, (crumbs,)) + header(active, path) + f"""
-<main><section class="page-hero"><nav class="pager" aria-label="Pages">{pager}</nav>
-{X('p', pre + '.eyebrow', ' class="eyebrow"')}{X('h1', pre + '.h1', ' class="serif"')}{X('p', pre + '.sub')}</section>{WAVE}
-<section class="section"><div class="grid {cols}" id="grid" data-cat="{cat}" data-band="{band}" data-ratio="{ratio}">{cards}</div>{X('p', note, ' class="note"')}</section></main>
+        {'@type': 'ListItem', 'position': 1, 'name': plain(T('nav.home')), 'item': SITE + P('/')}] + (
+        [{'@type': 'ListItem', 'position': 2, 'name': plain(T('prod.h1')), 'item': SITE + P('/products/')}] if cat else []) + [
+        {'@type': 'ListItem', 'position': 3 if cat else 2, 'name': plain(T(title_k)), 'item': SITE + P(path)}]}
+    prods = [p for p in all_products() if cat is None or p[1] == cat]
+    cards = ''.join(pcard(*p, d=(i % 3) * 90) for i, p in enumerate(prods))
+    counts = {c: sum(1 for p in all_products() if p[1] == c) for c in ('fruits', 'vegetables', 'pulp')}
+    tabs = [('/products/', None, 'prod.all', len(all_products())), ('/fruits/', 'fruits', 'nav.fruits', counts['fruits']),
+            ('/vegetables/', 'vegetables', 'nav.vegetables', counts['vegetables']), ('/frozen-pulp/', 'pulp', 'nav.pulp', counts['pulp'])]
+    tabs_html = ''.join(f'<a class="ptab{" on" if c == cat else ""}" href="{P(u)}"{" aria-current=\"page\"" if c == cat else ""} data-tab="{c or "all"}">'
+                        f'{"<i class=" + chr(34) + "dot " + c + chr(34) + "></i>" if c else ""}{T(k)} <span class="n">{n}</span></a>' for u, c, k, n in tabs)
+    crumb_html = f'<a href="{P("/")}">{T("nav.home")}</a> / ' + (f'<a href="{P("/products/")}">{T("prod.h1")}</a> / ' if cat else '') + f'<span>{T(title_k)}</span>'
+    s = head(pre + '.title', pre + '.desc', path, (crumbs,)) + header('products', path) + f"""
+<main><section class="page-hero has-snow">{snow(18)}<div class="ph-row"><div><p class="crumbs">{crumb_html}</p>
+{X('p', 'prod.eyebrow' if not cat else pre + '.eyebrow', ' class="eyebrow"')}{X('h1', title_k, ' class="serif"')}{X('p', 'prod.sub')}</div>
+<p class="ph-count serif"><span id="pcount">{len(prods)}</span><small>{T('prod.count')}</small></p></div></section>{WAVE}
+<section class="section catalogue"><div class="pbar"><nav class="ptabs" aria-label="{esc(plain(T('nav.products')))}">{tabs_html}</nav>
+<label class="psearch"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+<span class="vh">{T('prod.search')}</span><input type="search" id="psearch" placeholder="{esc(plain(T('prod.search')))}…" autocomplete="off"></label></div>
+<div class="pgrid" id="grid" data-cat="{cat or ''}" data-band="{dict(fruits=R, vegetables=G, pulp=Y).get(cat, R)}" data-l-prep="{esc(T('prod.prep'))}" data-l-pack="{esc(T('prod.pack'))}" data-l-season="{esc(T('prod.season'))}" data-l-quote="{esc(T('cta.quote'))}" data-quote="{P('/quote/')}">{cards}</div>
+<p class="pnone" id="pnone" hidden>{T('prod.none')}</p>
+<div class="cta2 reveal"><div>{X('h2', 'prod.cta.h2', ' class="serif"')}{X('p', 'prod.cta.p')}</div><div class="btns"><a class="btn btn-yellow" href="{P('/quote/')}">{T('cta.quote')}</a><a class="btn btn-outline" href="https://wa.me/201032217921" target="_blank" rel="noopener">{T('cta.wa')}</a></div></div></section></main>
 <script src="/assets/products.js" defer></script>""" + footer()
     write(out(path), s)
+
+
+def build_about():
+    crumbs = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': 1, 'name': plain(T('nav.home')), 'item': SITE + P('/')},
+        {'@type': 'ListItem', 'position': 2, 'name': plain(T('nav.about')), 'item': SITE + P('/about/')}]}
+    stats = [('<span data-count="20">20</span>+', 'ab.s1'), (str(len(all_products())), 'ab.s2'), ('3', 'ab.s3'), ('3', 'ab.s4')]
+    stats_html = ''.join(f'<div class="reveal" data-d="{i * 100}"><p class="sn serif">{n}</p><p>{T(k)}</p></div>' for i, (n, k) in enumerate(stats))
+    vals = [('why.b1', 'why.b1p', '#2E7D32', STEP_ICONS[0]), ('why.b2', 'why.b2p', '#3A9BC7', FLAKE),
+            ('why.b3', 'why.b3p', '#E1251B', '<path d="M4 4h10l6 6v10H4zM14 4v6h6M8 15h8"/>'),
+            ('why.b4', 'why.b4p', '#1B4D2B', '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>')]
+    vals_html = ''.join(f'<div class="val reveal" data-d="{i * 100}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="{c}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{ic}</svg>{X("h3", h)}{X("p", p)}</div>'
+                        for i, (h, p, c, ic) in enumerate(vals))
+    s = head('ab.title', 'ab.desc', '/about/', (crumbs,)) + header('about', '/about/') + f"""
+<main><section class="page-hero has-snow">{snow(18)}<p class="crumbs"><a href="{P('/')}">{T('nav.home')}</a> / <span>{T('nav.about')}</span></p>
+{X('p', 'story.eyebrow', ' class="eyebrow"')}{X('h1', 'story.h2', ' class="serif"')}</section>{WAVE}
+<section class="section story2"><div class="simg reveal"><div class="frame"><img src="/assets/img/facility.jpg" alt="{esc(plain(T('story.h2')))} – TEBA" loading="lazy" decoding="async"><span class="sheen" aria-hidden="true"></span></div>
+<p class="badge float"><span class="serif"><span data-count="20">20</span>+</span><span>{T('ab.badge')}</span></p></div>
+<div class="reveal" data-d="150">{X('p', 'story.p1', ' class="lead"')}{X('p', 'story.p2')}{X('p', 'home.h1', ' class="tag serif"')}</div></section>
+<section class="stats">{stats_html}<svg class="bigflake" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width=".8" stroke-linecap="round">{FLAKE}</svg></section>
+<section class="section values"><div class="reveal">{X('p', 'why.eyebrow', ' class="eyebrow" style="color:var(--red)"')}{X('h2', 'why.h2', ' class="serif"')}{X('p', 'why.p', ' class="lead"')}</div><div class="vgrid">{vals_html}</div></section>
+{clients_band()}
+<section class="section loc" id="location"><div class="reveal">{X('p', 'loc.eyebrow', ' class="eyebrow" style="color:var(--green)"')}{X('h2', 'loc.h2', ' class="serif"')}{X('p', 'loc.p')}
+<p><strong>{T('foot.hours')}:</strong> {T('foot.days')}</p>
+<div class="btns"><a class="btn btn-red" href="{MAP}" target="_blank" rel="noopener">{T('foot.map')}</a><a class="btn btn-outline-dark" href="tel:+201032217921">{T('loc.call')}</a></div></div>
+<div class="map reveal" data-d="150"><iframe title="{esc(plain(T('loc.h2')))}" src="https://www.google.com/maps?q=30.3874843,31.1928052&amp;z=15&amp;hl={L}&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div></section>
+<section class="section" style="padding-top:0"><div class="cta has-snow reveal">{snow(14)}<div>{X('h2', 'cta2.h2', ' class="serif"')}{X('p', 'cta2.p')}</div>
+<div class="btns"><a class="btn btn-yellow" href="{P('/quote/')}">{T('cta.quote')}</a><a class="btn btn-outline" href="https://wa.me/201032217921" target="_blank" rel="noopener">{T('cta.wa')}</a></div></div></section></main>
+{SHOWCASE_JS()}""" + footer()
+    write(out('/about/'), s)
 
 
 def clients_band(extra_cls=''):
@@ -216,8 +296,8 @@ def clients_band(extra_cls=''):
 
 
 def certs_strip():
-    """Home page: latest certificates, hidden until one is published."""
-    return f"""<section class="section certs-home" data-show="certs" data-limit="4" hidden><div class="certs-head reveal"><div>{X('p', 'hc.eyebrow', ' class="eyebrow" style="color:var(--green)"')}{X('h2', 'hc.h2', ' class="serif"')}</div><a class="btn btn-outline-dark btn-sm" href="{P('/certificates/')}">{T('hc.all')} <span class="arr" aria-hidden="true">→</span></a></div><div class="cert-grid"></div></section>"""
+    """Home page: certificate logos, hidden until one is published."""
+    return f"""<section class="section certs-home" data-show="certs" data-mode="logos" data-limit="8" hidden><div class="certs-head reveal"><div>{X('p', 'hc.eyebrow', ' class="eyebrow" style="color:var(--green)"')}{X('h2', 'hc.h2', ' class="serif"')}</div><a class="btn btn-outline-dark btn-sm" href="{P('/certificates/')}">{T('hc.all')} <span class="arr" aria-hidden="true">→</span></a></div><div class="cert-logos"></div></section>"""
 
 
 SHOWCASE_DATA = lambda: ' '.join(f'data-{a}="{esc(T(k))}"' for a, k in [('issuer', 'certs.issuer'), ('no', 'certs.no'), ('valid', 'certs.valid'), ('view', 'certs.view'), ('close', 'certs.close')])
@@ -281,15 +361,16 @@ for L in LANGS:
     build_home()
     build_quote()
     build_certs()
-    for pg in PAGES:
-        build_page(*pg)
+    build_about()
+    for cp in CAT_PAGES:
+        build_catalogue(*cp)
 
 L = 'en'
 write('404.html', head('nf.title', 'nf.desc', '/').replace('<link rel="canonical" href="https://tebafoods.com/">', '<meta name="robots" content="noindex">', 1)
       + header('', '/') + f'<main><section class="page-hero">{X("h1", "nf.h1", " class=\"serif\"")}{X("p", "nf.p")}<p style="margin-top:20px"><a class="btn btn-yellow" href="/">{T("nf.back")}</a></p></section></main>' + WAVE + '<div style="height:60px"></div>' + footer())
 
 # sitemap with language alternates
-paths = ['/'] + [p[0] for p in PAGES] + ['/certificates/', '/quote/']
+paths = ['/', '/products/'] + [p[0] for p in PAGES] + ['/about/', '/certificates/', '/quote/']
 urls = []
 for path in paths:
     for l in LANGS:

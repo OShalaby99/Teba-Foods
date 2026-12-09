@@ -42,24 +42,42 @@ function metaHtml(c) {
   return parts.join('');
 }
 
+const logoUrl = (c) => '/api/img/' + encodeURIComponent(c.id) + '-logo?v=' + encodeURIComponent(String(c.logo));
+const logoHtml = (c) => (c.logo ? `<img src="${logoUrl(c)}" alt="${esc(titleOf(c))}" loading="lazy">` : `<span class="wm">${esc(titleOf(c))}</span>`);
+
 function renderCerts(certs) {
   document.querySelectorAll('[data-show="certs"]').forEach((sec) => {
     const limit = Number(sec.dataset.limit || 0);
     const list = limit ? certs.slice(0, limit) : certs;
-    const grid = sec.querySelector('.cert-grid');
     const empty = sec.querySelector('[data-empty]');
     if (!list.length) {
       if (sec.dataset.always) { sec.hidden = false; if (empty) empty.hidden = false; }
       return;
     }
+    if (sec.dataset.mode === 'logos') {
+      // Home page: certificate logos only; a click opens the full certificate.
+      const box = sec.querySelector('.cert-logos');
+      box.innerHTML = '';
+      list.forEach((c, i) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'clogo reveal'; b.dataset.d = String(i * 80);
+        b.setAttribute('aria-label', `${L.view}: ${titleOf(c)}`); b.title = titleOf(c);
+        b.innerHTML = logoHtml(c);
+        b.addEventListener('click', () => openCert(c));
+        box.appendChild(b); reveal(b);
+      });
+      sec.hidden = false;
+      return;
+    }
+    const grid = sec.querySelector('.cert-grid');
     grid.innerHTML = '';
     list.forEach((c, i) => {
       const card = document.createElement('article');
       card.className = 'cert reveal';
       card.dataset.d = String(i * 80);
-      card.innerHTML = `<button type="button" class="cert-img" aria-label="${esc(L.view)}: ${esc(titleOf(c))}"><img src="/api/img/${encodeURIComponent(c.id)}" alt="" loading="lazy"></button>
-        <div class="cert-body"><h3>${esc(titleOf(c))}</h3><p class="cert-meta">${metaHtml(c)}</p></div>`;
-      card.querySelector('button').addEventListener('click', () => openCert(c));
+      card.innerHTML = `<div class="cert-logo-box">${c.logo ? logoHtml(c) : `<img src="/api/img/${encodeURIComponent(c.id)}" alt="" loading="lazy">`}</div>
+        <div class="cert-body"><h3>${esc(titleOf(c))}</h3><p class="cert-meta">${metaHtml(c)}</p><button type="button" class="cert-view">${esc(L.view)}</button></div>`;
+      card.querySelector('.cert-view').addEventListener('click', () => openCert(c));
       grid.appendChild(card);
       reveal(card);
     });

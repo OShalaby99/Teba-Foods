@@ -67,3 +67,10 @@ The Web3Forms access key in `public/assets/quote.js` is public by design and onl
 npm i -D wrangler
 npx wrangler pages dev public --kv TEBA
 ```
+
+## Site layout (December 2026 revamp)
+
+- Pages: Home, Products (`/products/`, plus `/fruits/`, `/vegetables/`, `/frozen-pulp/` as filtered views), About us (`/about/`), Certificates, Quote. Each in EN, IT and AR.
+- Product cards follow one pattern: photo, name, "Request a quote", then **Can be prepared as**, **Can be packaged as** and **Season**. Those three are edited by the owner in the Back Office under **Product details**; a section left empty is not shown.
+- Certificates can have a separate **logo**. The home page shows logos only; clicking one opens the full certificate.
+- Animations (falling frost, counters, cold-chain line, ticker) are CSS/vanilla JS and switch off for visitors who ask for reduced motion.

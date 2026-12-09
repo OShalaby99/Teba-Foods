@@ -23,3 +23,17 @@ if (btn && panel) {
 const y = String(new Date().getFullYear());
 document.querySelectorAll('.copy .yr').forEach((el) => { if (el.textContent !== y) el.textContent = y; });
 }
+{
+// Numbers that count up when they come into view (e.g. "20+ years").
+const els = document.querySelectorAll('[data-count]');
+const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (els.length && !still && 'IntersectionObserver' in window) {
+  const run = (el) => {
+    const end = Number(el.dataset.count) || 0, t0 = performance.now(), dur = 1400;
+    const step = (t) => { const k = Math.min(1, (t - t0) / dur); el.textContent = String(Math.round(end * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(step); };
+    el.textContent = '0'; requestAnimationFrame(step);
+  };
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { run(e.target); io.unobserve(e.target); } }), { threshold: 0.4 });
+  els.forEach((el) => io.observe(el));
+}
+}

@@ -8,7 +8,7 @@ export const onRequestGet = handle(async ({ env }) => {
     certs = (await getList(env, 'certs'))
       .filter((c) => c.visible !== false && (!c.valid_until || c.valid_until >= today))
       .sort((a, b) => (b.created || 0) - (a.created || 0))
-      .map(({ id, title_en, title_it, title_ar, issuer, number, valid_until }) => ({ id, title_en, title_it, title_ar, issuer, number, valid_until }));
+      .map(({ id, title_en, title_it, title_ar, issuer, number, valid_until, logo }) => ({ id, title_en, title_it, title_ar, issuer, number, valid_until, logo: logo || 0 }));
     clients = (await getList(env, 'clients'))
       .filter((c) => c.visible !== false)
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))

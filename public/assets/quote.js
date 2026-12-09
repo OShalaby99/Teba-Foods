@@ -51,6 +51,12 @@ function validate() {
 
 ['name', 'phone', 'email', 'message'].forEach((n) => field(n).addEventListener('input', () => setErr(field(n), '')));
 
+// Arriving from a product card ("Request a quote"): start the message with the product's name.
+try {
+  const prod = (new URLSearchParams(location.search).get('product') || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 80);
+  if (prod && !field('message').value) field('message').value = prod + ': ';
+} catch {}
+
 form.addEventListener('submit', async (ev) => {
   ev.preventDefault();
   form.querySelector('.form-err').textContent = '';

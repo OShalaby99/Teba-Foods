@@ -135,3 +135,43 @@ input[type=date]{width:100%;font:inherit;font-size:16px;padding:11px 14px;border
 .sclist .act .del.sure{background:var(--pom);color:#fff;border-color:var(--pom)}
 .sclist .none{display:block;color:var(--muted);border-style:dashed}
 @media (max-width:600px){.two-in{grid-template-columns:1fr}}
+
+/* Back Office pages switcher */
+.views{display:flex;gap:8px;margin:0 0 22px;flex-wrap:wrap}
+.vbtn{border:2px solid #e6dccd;background:#fff;border-radius:999px;padding:10px 20px;font:inherit;font-weight:800;cursor:pointer;min-height:44px}
+.vbtn.on{background:var(--char);border-color:var(--char);color:#fff}
+.vbtn:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+/* product details editor */
+.details{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,2fr);gap:22px;align-items:start}
+.dl-pick h3{margin:16px 0 8px}
+.dl-items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.dl-items button{width:100%;display:flex;align-items:center;gap:10px;padding:8px;border:2px solid #efe6d9;border-radius:14px;background:#fff;font:inherit;text-align:start;cursor:pointer}
+.dl-items button.on{border-color:var(--red);background:#fff5f4}
+.dl-items img{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none}
+.dl-items span{flex:1;font-weight:700}
+.dl-items i{font-style:normal;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:#f1ece4;color:#6b5f5b}
+.dl-items i.ok{background:#e8f5e9;color:#1b5e20}
+.dl-head{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.dl-head img{width:84px;height:84px;border-radius:16px;object-fit:cover}
+.dl-head h2{margin:0 0 4px}
+.dl-sec{border:1px solid #efe6d9;border-radius:16px;padding:14px 16px 16px;margin:14px 0}
+.dl-sec legend{font-weight:800;padding:0 6px}
+.chipedit{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.chipedit li{display:inline-flex;align-items:center;gap:2px;background:#f5f5f5;border:1px solid #e6e6e6;border-radius:999px;padding:4px 6px 4px 14px;font-weight:700}
+.chipedit li.none,.lineedit li.none{background:none;border:0;padding:0;font-weight:400;color:#6b5f5b}
+.chipedit button,.lineedit button{border:0;background:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-weight:800;margin-inline-start:2px}
+.chipedit button:disabled{opacity:.3;cursor:default}
+.chipedit .rm,.lineedit .rm{color:var(--pom)}
+.lineedit{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:8px}
+.lineedit li{display:flex;gap:8px;align-items:center}
+.lineedit input{flex:1}
+.addrow{display:flex;gap:8px;align-items:center}
+.addrow input{flex:1;margin:0}
+.check{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:700}
+.check input{width:20px;height:20px;margin:0}
+.lbtn{display:inline-flex;align-items:center;cursor:pointer}
+.sclist img.lg{object-fit:contain;background:#fff}
+@media (max-width:900px){.details{grid-template-columns:1fr}}
+.sclist .act .lbtn{font-size:13px;font-weight:700;border:2px solid #e6dccd;background:#fff;border-radius:10px;padding:6px 12px;min-height:38px}
+.sclist .act .lbtn:focus-within{outline:3px solid var(--yellow)}
+.dl-pick .tag{display:inline-block;font-size:13px;font-weight:800;padding:3px 12px;border-radius:999px;color:#fff}
