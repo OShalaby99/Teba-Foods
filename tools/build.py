@@ -157,9 +157,12 @@ STEP_ICONS = ['<path d="M12 22V12M12 12C12 7 8 4 3 4c0 5 4 8 9 8zm0 0c0-5 4-8 9-
               '<path d="M5 3h14v18H5zM5 10h14M9 6v1M9 13v3"/>', '<path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/>']
 
 
+HIDDEN = {'p.peeledmango'}  # kept in the Back Office, not shown on the website (owner can show it again)
+
+
 def all_products():
-    """Original catalogue products, in page order: (path, cat, band, file, key)."""
-    return [(pg[0], pg[6], pg[7], f, k) for pg in PAGES for f, k in pg[5]]
+    """Original catalogue products shown on the website, in page order: (path, cat, band, file, key)."""
+    return [(pg[0], pg[6], pg[7], f, k) for pg in PAGES for f, k in pg[5] if k not in HIDDEN]
 
 
 def range_tile(img, tk, sk, href, d):

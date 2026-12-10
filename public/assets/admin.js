@@ -151,8 +151,8 @@ function renderList() {
         <img src="${esc(p.img || '/api/img/' + p.id)}" alt="">
         <div class="info"><div class="nm">${esc(p.name_en)}</div>
           <div class="by">Added by <strong class="by-${cls}">${esc(who)}</strong>${when}</div>
-          <div class="meta"><span class="stock ${p.status === 'out' ? 'out' : ''}">${p.status === 'out' ? 'Out of stock' : 'Available'}</span> · <a href="${PAGE[p.cat]}" target="_blank" rel="noopener">View page</a></div></div>
-        <div class="act"><button type="button" class="tog">${p.status === 'out' ? 'Mark available' : 'Mark out of stock'}</button><button type="button" class="del">Delete</button></div>
+          <div class="meta"><span class="stock ${p.status === 'out' ? 'out' : ''}">${p.status === 'out' ? 'Out of stock' : 'Available'}</span>${p.visible === false ? ' · <span class="stock out">Hidden from website</span>' : ''} · <a href="${PAGE[p.cat]}" target="_blank" rel="noopener">View page</a></div></div>
+        <div class="act"><button type="button" class="vis">${p.visible === false ? 'Show on website' : 'Hide from website'}</button><button type="button" class="tog">${p.status === 'out' ? 'Mark available' : 'Mark out of stock'}</button><button type="button" class="del">Delete</button></div>
       </li>`;
     }).join('') : '<li class="none">No products yet.</li>';
   });
@@ -162,6 +162,9 @@ $('#list').addEventListener('click', async (e) => {
   const id = li.dataset.id, p = items.find((x) => x.id === id);
   if (e.target.classList.contains('tog')) {
     try { await api('/api/admin/products/' + id, { method: 'PATCH', body: { status: p.status === 'out' ? 'available' : 'out' } }); loadList(); } catch (err) { alertInline(li, err.message); }
+  }
+  if (e.target.classList.contains('vis')) {
+    try { await api('/api/admin/products/' + id, { method: 'PATCH', body: { visible: p.visible === false } }); loadList(); } catch (err) { alertInline(li, err.message); }
   }
   if (e.target.classList.contains('del')) {
     if (!e.target.classList.contains('sure')) { e.target.classList.add('sure'); e.target.textContent = 'Tap again to delete'; setTimeout(() => { e.target.classList.remove('sure'); e.target.textContent = 'Delete'; }, 4000); return; }

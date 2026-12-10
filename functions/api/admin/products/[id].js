@@ -22,6 +22,7 @@ export const onRequestPatch = handle(async ({ request, env, params }) => {
   const p = list.find((x) => x.id === params.id);
   if (!p) throw new HttpError(404, 'That product no longer exists.');
   if (body.status === 'out' || body.status === 'available') p.status = body.status;
+  if (typeof body.visible === 'boolean') p.visible = body.visible;
   for (const f of ['name_en', 'name_it', 'name_ar']) if (typeof body[f] === 'string') p[f] = cleanText(body[f]);
   if (!p.name_en) throw new HttpError(400, 'The English name cannot be empty.');
   // Product details shown on the Products page: cuts, packing options, season.

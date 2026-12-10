@@ -78,7 +78,8 @@ fetch('/api/products')
       if (!p) card.remove(); else fill(card, p);
     });
     grid.querySelectorAll('.pcard.added').forEach((n) => n.remove());
-    items.filter((p) => !p.builtin && (!cat || p.cat === cat)).forEach((p, i) => {
+    const hasCard = new Set([...grid.querySelectorAll('.pcard[data-pid]')].map((c) => c.dataset.pid));
+    items.filter((p) => !hasCard.has(p.id) && (!cat || p.cat === cat)).forEach((p, i) => {
       const el = addedCard(p, i);
       grid.appendChild(el);
       if (window.tebaReveal) window.tebaReveal(el); else el.classList.add('in');

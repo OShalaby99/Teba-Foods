@@ -8,7 +8,7 @@ export const onRequestGet = handle(async ({ request, env }) => {
   if (cat) items = items.filter((p) => p.cat === cat);
   return json({
     managed,
-    items: items.map(({ id, cat, name_en, name_it, name_ar, status, builtin, img, prep, pack, season }) => ({
+    items: items.filter((p) => p.visible !== false).map(({ id, cat, name_en, name_it, name_ar, status, builtin, img, prep, pack, season }) => ({
       id, cat, name_en, name_it, name_ar, status, builtin: !!builtin, img: img || null,
       prep: Array.isArray(prep) ? prep : [], pack: Array.isArray(pack) ? pack : [], season: season || '',
     })),
